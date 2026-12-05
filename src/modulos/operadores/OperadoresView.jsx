@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import RegistrarOperadorView from "./RegistrarOperadorView";
 
 export default function OperadoresView() {
@@ -9,11 +9,25 @@ export default function OperadoresView() {
   const [operadorSeleccionado, setOperadorSeleccionado] = useState(null);
   const [mensajeExito, setMensajeExito] = useState("");
 
+  const dialogRef = useRef(null); // ✅ REF PARA EL MODAL
+
   // Paginación
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(6);
 
-  // Base de datos Mock completa de Operadores Mineros
+  // ✅ EFECTO PARA ABRIR/CERRAR EL DIALOG NATIVO
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (operadorSeleccionado) {
+      dialog.showModal();
+    } else {
+      dialog.close();
+    }
+  }, [operadorSeleccionado]);
+
+  // Base de datos Mock ampliada de Operadores Mineros (21 en total)
   const [operadores, setOperadores] = useState([
     {
       codigo: "OP-345039",
@@ -171,6 +185,123 @@ export default function OperadoresView() {
       guardia: "Guardia 1 - Cóndor",
       fechaIngreso: "11/01/2025",
     },
+    {
+      codigo: "OP-345050",
+      nin: "70129485",
+      nombre: "Juan Carlos Pérez Quispe",
+      turno: "Turno Día",
+      equipo: "ECV-148 (Volquete 18m³)",
+      tipoEquipo: "Acarreo",
+      estado: "Operando",
+      telefono: "988 123 456",
+      licencia: "A-IIIb (MTC)",
+      guardia: "Guardia 2 - Puma",
+      fechaIngreso: "20/01/2025",
+    },
+    {
+      codigo: "OP-345052",
+      nin: "71458392",
+      nombre: "Pedro Miguel López Mendoza",
+      turno: "Turno Noche",
+      equipo: "EEX-044 (Excavadora Cat 336)",
+      tipoEquipo: "Carguío",
+      estado: "Operando",
+      telefono: "911 234 567",
+      licencia: "Especial MPT",
+      guardia: "Guardia 1 - Cóndor",
+      fechaIngreso: "15/02/2025",
+    },
+    {
+      codigo: "OP-345055",
+      nin: "72938475",
+      nombre: "Luis Alberto García Rojas",
+      turno: "Turno A - Día (7x7)",
+      equipo: "ECV-149 (Volquete 20m³)",
+      tipoEquipo: "Acarreo",
+      estado: "En Espera",
+      telefono: "922 345 678",
+      licencia: "A-IIIb (MTC)",
+      guardia: "Guardia 3 - Huáscar",
+      fechaIngreso: "10/03/2025",
+    },
+    {
+      codigo: "OP-345058",
+      nin: "73647281",
+      nombre: "Fabián Alexander Ramírez Ticona",
+      turno: "Turno Noche",
+      equipo: "EEX-045 (Excavadora Komatsu)",
+      tipoEquipo: "Carguío",
+      estado: "Operando",
+      telefono: "933 456 789",
+      licencia: "Especial MPT",
+      guardia: "Guardia 2 - Puma",
+      fechaIngreso: "05/04/2025",
+    },
+    {
+      codigo: "OP-345060",
+      nin: "74358291",
+      nombre: "Diana Carolina Salas Mendoza",
+      turno: "Turno Día",
+      equipo: "Camión Minero CAT 797F",
+      tipoEquipo: "Acarreo Pesado",
+      estado: "Operando",
+      telefono: "944 567 890",
+      licencia: "A-IIIb (MTC)",
+      guardia: "Guardia 1 - Cóndor",
+      fechaIngreso: "12/05/2025",
+    },
+    {
+      codigo: "OP-345062",
+      nin: "75291847",
+      nombre: "Henry Alberto Cruz Barrientos",
+      turno: "Turno Día",
+      equipo: "ECV-150 (Volquete 18m³)",
+      tipoEquipo: "Acarreo",
+      estado: "Operando",
+      telefono: "955 678 901",
+      licencia: "A-IIIb (MTC)",
+      guardia: "Guardia 3 - Huáscar",
+      fechaIngreso: "18/06/2025",
+    },
+    {
+      codigo: "OP-345065",
+      nin: "76483920",
+      nombre: "Miguel Ángel Torres Valdivia",
+      turno: "Turno Noche",
+      equipo: "EEX-046 (Excavadora Cat 349)",
+      tipoEquipo: "Carguío",
+      estado: "Relevo",
+      telefono: "966 789 012",
+      licencia: "Especial MPT",
+      guardia: "Guardia 2 - Puma",
+      fechaIngreso: "22/07/2025",
+    },
+    {
+      codigo: "OP-345068",
+      nin: "77394820",
+      nombre: "José Antonio Flores Huamán",
+      turno: "Turno A - Día (7x7)",
+      equipo: "ECV-151 (Volquete 20m³)",
+      tipoEquipo: "Acarreo",
+      estado: "Pendiente de Documentos",
+      telefono: "977 890 123",
+      licencia: "A-IIIa",
+      guardia: "Guardia 1 - Cóndor",
+      fechaIngreso: "30/08/2025",
+    },
+    {
+      codigo: "OP-345070",
+      nin: "78502938",
+      nombre: "Roberto Carlos Mendoza Paredes",
+      turno: "Turno Noche",
+      equipo: "EEX-047 (Excavadora Komatsu)",
+      tipoEquipo: "Carguío",
+      estado: "Operando",
+      telefono: "988 901 234",
+      licencia: "Especial MPT",
+      guardia: "Guardia 3 - Huáscar",
+      fechaIngreso: "05/09/2025",
+    },
   ]);
 
   // Manejo de nuevo operador creado desde el Wizard
@@ -185,28 +316,12 @@ export default function OperadoresView() {
   // Exportar padrón a formato CSV
   const exportarPadron = () => {
     const encabezados = [
-      "CODIGO",
-      "DNI_NIN",
-      "NOMBRE_COMPLETO",
-      "TURNO",
-      "EQUIPO_ASIGNADO",
-      "TIPO_OPERACION",
-      "ESTADO",
-      "TELEFONO",
-      "LICENCIA",
-      "GUARDIA",
+      "CODIGO", "DNI_NIN", "NOMBRE_COMPLETO", "TURNO", "EQUIPO_ASIGNADO",
+      "TIPO_OPERACION", "ESTADO", "TELEFONO", "LICENCIA", "GUARDIA",
     ];
     const filas = operadores.map((op) => [
-      op.codigo,
-      op.nin,
-      `"${op.nombre}"`,
-      `"${op.turno}"`,
-      `"${op.equipo}"`,
-      op.tipoEquipo,
-      op.estado,
-      op.telefono,
-      op.licencia,
-      op.guardia || "N/A",
+      op.codigo, op.nin, `"${op.nombre}"`, `"${op.turno}"`, `"${op.equipo}"`,
+      op.tipoEquipo, op.estado, op.telefono, op.licencia, op.guardia || "N/A",
     ]);
 
     const csvContent =
@@ -219,9 +334,10 @@ export default function OperadoresView() {
     link.click();
   };
 
-  // Filtrado multi-criterio: DNI, nombre, turno, equipo asignado + selectores
+  // Filtrado multi-criterio CORREGIDO
   const operadoresFiltrados = useMemo(() => {
     return operadores.filter((op) => {
+      // 1. Búsqueda
       const q = busqueda.toLowerCase().trim();
       const matchBusqueda =
         !q ||
@@ -232,17 +348,25 @@ export default function OperadoresView() {
         op.equipo.toLowerCase().includes(q) ||
         op.tipoEquipo.toLowerCase().includes(q);
 
-      const matchTurno =
-        filtroTurno === "todos" ||
-        (filtroTurno === "dia" && op.turno.toLowerCase().includes("día")) ||
-        (filtroTurno === "noche" && op.turno.toLowerCase().includes("noche")) ||
-        (filtroTurno === "7x7" && op.turno.includes("7x7"));
+      // 2. Filtro Turno (sin problemas de tildes)
+      let matchTurno = true;
+      if (filtroTurno === "dia") {
+        matchTurno = op.turno.toLowerCase().includes("dia") || op.turno.toLowerCase().includes("día");
+      } else if (filtroTurno === "noche") {
+        matchTurno = op.turno.toLowerCase().includes("noche");
+      } else if (filtroTurno === "7x7") {
+        matchTurno = op.turno.includes("7x7");
+      }
 
-      const matchEquipo =
-        filtroEquipo === "todos" ||
-        (filtroEquipo === "volquetes" && op.equipo.toLowerCase().includes("volquete")) ||
-        (filtroEquipo === "excavadoras" && op.equipo.toLowerCase().includes("excavadora")) ||
-        (filtroEquipo === "camion" && op.equipo.toLowerCase().includes("camión"));
+      // 3. Filtro Equipo
+      let matchEquipo = true;
+      if (filtroEquipo === "volquetes") {
+        matchEquipo = op.equipo.toLowerCase().includes("volquete");
+      } else if (filtroEquipo === "excavadoras") {
+        matchEquipo = op.equipo.toLowerCase().includes("excavadora");
+      } else if (filtroEquipo === "camion") {
+        matchEquipo = op.equipo.toLowerCase().includes("camion") || op.equipo.toLowerCase().includes("camión");
+      }
 
       return matchBusqueda && matchTurno && matchEquipo;
     });
@@ -257,7 +381,7 @@ export default function OperadoresView() {
   const endIndex = Math.min(startIndex + itemsPerPage, totalItems);
   const operadoresPaginados = operadoresFiltrados.slice(startIndex, endIndex);
 
-  // Manejar cambio de búsqueda o filtros (resetea página a 1)
+  // Manejar cambio de búsqueda o filtros
   const handleBusquedaChange = (e) => {
     setBusqueda(e.target.value);
     setCurrentPage(1);
@@ -273,7 +397,7 @@ export default function OperadoresView() {
     setCurrentPage(1);
   };
 
-  // Si estamos en modo de registro, mostramos el Wizard de 4 pasos
+  // Si estamos en modo de registro, mostramos el Wizard
   if (modoRegistro) {
     return (
       <RegistrarOperadorView
@@ -287,8 +411,8 @@ export default function OperadoresView() {
     <div className="operadores-view-container">
       {/* MENSAJE DE ÉXITO */}
       {mensajeExito && (
-        <div className="toast-success-banner">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <div className="toast-success-banner" role="status" aria-live="polite">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
             <polyline points="22 4 12 14.01 9 11.01" />
           </svg>
@@ -296,7 +420,7 @@ export default function OperadoresView() {
         </div>
       )}
 
-      {/* CABECERA CORPORATIVA CON 2 BOTONES DE ACCIÓN */}
+      {/* CABECERA */}
       <div className="view-header">
         <div>
           <h2 className="view-title">Gestión de Personal y Operadores</h2>
@@ -305,29 +429,26 @@ export default function OperadoresView() {
           </p>
         </div>
 
-        {/* 2 BOTONES DE ACCIÓN */}
         <div className="operadores-header-actions">
-          {/* BOTÓN 1: REGISTRAR OPERADOR */}
           <button
             type="button"
             className="btn-action-primary"
             onClick={() => setModoRegistro(true)}
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
               <line x1="12" y1="5" x2="12" y2="19" />
               <line x1="5" y1="12" x2="19" y2="12" />
             </svg>
             Registrar operador
           </button>
 
-          {/* BOTÓN 2: EXPORTAR PADRÓN */}
           <button
             type="button"
             className="btn-action-secondary"
             onClick={exportarPadron}
             title="Descargar padrón en formato Excel/CSV"
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
               <polyline points="7 10 12 15 17 10" />
               <line x1="12" y1="15" x2="12" y2="3" />
@@ -337,11 +458,10 @@ export default function OperadoresView() {
         </div>
       </div>
 
-      {/* BARRA DE BÚSQUEDA Y SEPARADORES DE FILTRO (CON ESPACIADO ELEGANTE) */}
+      {/* BARRA DE BÚSQUEDA Y FILTROS */}
       <div className="operadores-controls-bar">
-        {/* BUSCADOR MULTI-CRITERIO */}
         <div className="search-multi-input">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <circle cx="11" cy="11" r="8" />
             <line x1="21" y1="21" x2="16.65" y2="16.65" />
           </svg>
@@ -350,6 +470,7 @@ export default function OperadoresView() {
             placeholder="Buscar por DNI, nombre, turno o equipo asignado..."
             value={busqueda}
             onChange={handleBusquedaChange}
+            aria-label="Buscar operadores"
           />
           {busqueda && (
             <button
@@ -359,23 +480,18 @@ export default function OperadoresView() {
                 setBusqueda("");
                 setCurrentPage(1);
               }}
+              aria-label="Limpiar búsqueda"
             >
               ✕
             </button>
           )}
         </div>
 
-        {/* SEPARADOR VERTICAL */}
         <div className="controls-separator"></div>
 
-        {/* FILTRO 1: TURNOS */}
         <div className="filter-dropdown-wrap">
-          <span className="filter-dropdown-label">Turno:</span>
-          <select
-            value={filtroTurno}
-            onChange={handleTurnoChange}
-            className="filter-select"
-          >
+          <label htmlFor="filtro-turno" className="filter-dropdown-label">Turno:</label>
+          <select id="filtro-turno" value={filtroTurno} onChange={handleTurnoChange} className="filter-select">
             <option value="todos">Todos los Turnos</option>
             <option value="dia">Turno Día</option>
             <option value="noche">Turno Noche</option>
@@ -383,14 +499,9 @@ export default function OperadoresView() {
           </select>
         </div>
 
-        {/* FILTRO 2: EQUIPO ASIGNADO / CATEGORÍA */}
         <div className="filter-dropdown-wrap">
-          <span className="filter-dropdown-label">Equipo / Categoría:</span>
-          <select
-            value={filtroEquipo}
-            onChange={handleEquipoChange}
-            className="filter-select"
-          >
+          <label htmlFor="filtro-equipo" className="filter-dropdown-label">Equipo / Categoría:</label>
+          <select id="filtro-equipo" value={filtroEquipo} onChange={handleEquipoChange} className="filter-select">
             <option value="todos">Todos los Equipos</option>
             <option value="volquetes">Volquetes (Acarreo)</option>
             <option value="excavadoras">Excavadoras (Carguío)</option>
@@ -399,180 +510,154 @@ export default function OperadoresView() {
         </div>
       </div>
 
-      {/* TABLA CORPORATIVA DE OPERADORES */}
-      <div className="table-wrapper corporate-theme">
-        <table className="dispatch-table">
-          <thead>
-            <tr>
-              <th>CÓDIGO</th>
-              <th>DNI / NIN</th>
-              <th>NOMBRE COMPLETO</th>
-              <th>TURNO</th>
-              <th>EQUIPO ASIGNADO</th>
-              <th>TIPO / ROL</th>
-              <th>LICENCIA</th>
-              <th>ESTADO</th>
-              <th style={{ textAlign: "right", paddingRight: "20px" }}>ACCIÓN</th>
-            </tr>
-          </thead>
-          <tbody>
-            {operadoresPaginados.map((op) => (
-              <tr key={op.nin}>
-                <td>
-                  <span className="badge-codigo-corporate">{op.codigo}</span>
-                </td>
-                <td className="cell-nin-corporate">{op.nin}</td>
-                <td>
-                  <div className="operador-name-cell">
-                    <span className="name-primary">{op.nombre}</span>
-                    <span className="phone-muted">{op.telefono}</span>
-                  </div>
-                </td>
-                <td>
-                  <span
-                    className={`badge-turno-corporate ${
-                      op.turno.toLowerCase().includes("día") ? "dia" : "noche"
-                    }`}
-                  >
-                    {op.turno}
-                  </span>
-                </td>
-                <td>
-                  <span className="cell-equipo-corporate">{op.equipo}</span>
-                </td>
-                <td className="cell-rol-corporate">{op.tipoEquipo}</td>
-                <td>
-                  <span className="badge-licencia-corporate">{op.licencia}</span>
-                </td>
-                <td>
-                  <span
-                    className={`status-pill-corporate ${
-                      op.estado === "Operando"
-                        ? "ok"
-                        : op.estado === "Pendiente de Documentos"
-                        ? "pending"
-                        : "warning"
-                    }`}
-                  >
-                    <span className="pill-dot"></span>
-                    {op.estado}
-                  </span>
-                </td>
-                <td style={{ textAlign: "right", paddingRight: "16px" }}>
-                  <button
-                    type="button"
-                    className="btn-view-profile-corporate"
-                    onClick={() => setOperadorSeleccionado(op)}
-                    title="Ver ficha técnica del trabajador"
-                  >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                      <circle cx="12" cy="12" r="3" />
-                    </svg>
-                    Ficha
-                  </button>
-                </td>
-              </tr>
-            ))}
+      {/* GRILLA DE TARJETAS (NUEVO DISEÑO) */}
+      <div className="operadores-cards-grid">
+        {operadoresPaginados.map((op) => {
+          let badgeClass = "en-jornada";
+          if (op.estado === "Pendiente de Documentos" || op.estado === "En Espera") badgeClass = "en-espera";
+          if (op.estado === "Relevo") badgeClass = "descanso";
 
-            {operadoresFiltrados.length === 0 && (
-              <tr>
-                <td colSpan={9} className="table-empty-row">
-                  <div className="empty-state-box">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                      <circle cx="11" cy="11" r="8" />
-                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                    </svg>
-                    <p>No se encontraron operadores registrados con los filtros seleccionados.</p>
-                    <small>Prueba ajustando el término de búsqueda o seleccionando "Todos los Equipos".</small>
-                  </div>
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+          const numFoto = parseInt(op.codigo.replace(/\D/g, ''), 10) % 99;
 
-        {/* BARRA DE PAGINACIÓN INTERACTIVA */}
-        {operadoresFiltrados.length > 0 && (
-          <div className="table-pagination-bar">
-            {/* IZQUIERDA: RESUMEN DE FILAS */}
-            <div className="pagination-info">
-              Mostrando <strong>{startIndex + 1}</strong> a <strong>{endIndex}</strong> de <strong>{totalItems}</strong> operadores
-            </div>
-
-            {/* CENTRO: SELECTOR DE FILAS POR PÁGINA */}
-            <div className="pagination-page-size">
-              <span>Filas por pág:</span>
-              <select
-                value={itemsPerPage}
-                onChange={(e) => {
-                  setItemsPerPage(Number(e.target.value));
-                  setCurrentPage(1);
-                }}
-                className="select-page-size"
-              >
-                <option value={5}>5</option>
-                <option value={6}>6</option>
-                <option value={8}>8</option>
-                <option value={12}>12</option>
-              </select>
-            </div>
-
-            {/* DERECHA: BOTONES DE NAVEGACIÓN */}
-            <div className="pagination-nav">
-              <button
-                type="button"
-                className="page-nav-btn"
-                disabled={pageSeguro <= 1}
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                aria-label="Página anterior"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                  <polyline points="15 18 9 12 15 6" />
-                </svg>
-                Anterior
-              </button>
-
-              <div className="page-numbers-list">
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map((num) => (
-                  <button
-                    key={num}
-                    type="button"
-                    className={`page-num-pill ${num === pageSeguro ? "active" : ""}`}
-                    onClick={() => setCurrentPage(num)}
-                  >
-                    {num}
-                  </button>
-                ))}
+          return (
+            <div className="operador-card-new" key={op.nin}>
+              <div className={`op-badge-status ${badgeClass}`}>
+                {op.estado}
               </div>
 
-              <button
-                type="button"
-                className="page-nav-btn"
-                disabled={pageSeguro >= totalPages}
-                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                aria-label="Página siguiente"
+              <div className="op-card-body">
+                <div className="op-photo-section">
+                  <div className="op-avatar-circle">
+                    <img 
+                      src={`https://randomuser.me/api/portraits/men/${numFoto}.jpg`} 
+                      alt={`Fotografía de ${op.nombre}`} 
+                      style={{ objectFit: 'cover' }}
+                    />
+                  </div>
+                  
+                  <div className="op-alerts-box">
+                    <span className="op-alerts-label">Alerta</span>
+                    
+                    {op.estado === "Pendiente de Documentos" ? (
+                      <span className="op-alert-text warning">🟡 Licencia vence en 12 días.</span>
+                    ) : (
+                      <span className="op-alert-text ok">🟢 Sin alertas.</span>
+                    )}
+                    
+                    <div className="op-data-row">
+                      <span>Código</span>
+                      <strong>{op.codigo}</strong>
+                    </div>
+                    <div className="op-data-row">
+                      <span>Turno</span>
+                      <strong>{op.turno}</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <h3 className="op-name-title">{op.nombre}</h3>
+              </div>
+
+              <button 
+                className="btn-ver-mas" 
+                onClick={() => setOperadorSeleccionado(op)}
+                aria-label={`Ver ficha de ${op.nombre}`}
               >
-                Siguiente
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                  <polyline points="9 18 15 12 9 6" />
-                </svg>
+                Ver más
               </button>
             </div>
+          );
+        })}
+
+        {operadoresFiltrados.length === 0 && (
+          <div className="equipos-empty-state" style={{ gridColumn: "1 / -1", background: "#fff", padding: "40px", borderRadius: "16px" }}>
+            <h3>No se encontraron operadores</h3>
+            <p>Prueba ajustando el término de búsqueda o los filtros.</p>
           </div>
         )}
       </div>
 
-      {/* MODAL DETALLE DE OPERADOR */}
+      {/* PAGINACIÓN */}
+      {operadoresFiltrados.length > 0 && (
+        <div className="table-pagination-bar" style={{ borderRadius: "14px", border: "1px solid #E2E8F0", marginTop: "20px" }}>
+          <div className="pagination-info">
+            Mostrando <strong>{startIndex + 1}</strong> a <strong>{endIndex}</strong> de <strong>{totalItems}</strong> operadores
+          </div>
+          
+          <div className="pagination-page-size">
+            <label htmlFor="items-per-page">Filas por pág:</label>
+            <select
+              id="items-per-page"
+              value={itemsPerPage}
+              onChange={(e) => {
+                setItemsPerPage(Number(e.target.value));
+                setCurrentPage(1);
+              }}
+              className="select-page-size"
+            >
+              <option value={5}>5</option>
+              <option value={6}>6</option>
+              <option value={8}>8</option>
+              <option value={12}>12</option>
+            </select>
+          </div>
+
+          <div className="pagination-nav">
+            <button
+              type="button"
+              className="page-nav-btn"
+              disabled={pageSeguro <= 1}
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              aria-label="Página anterior"
+            >
+              Anterior
+            </button>
+
+            <div className="page-numbers-list">
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((num) => (
+                <button
+                  key={num}
+                  type="button"
+                  className={`page-num-pill ${num === pageSeguro ? "active" : ""}`}
+                  onClick={() => setCurrentPage(num)}
+                  aria-label={`Ir a la página ${num}`}
+                  aria-current={num === pageSeguro ? "page" : undefined}
+                >
+                  {num}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              className="page-nav-btn"
+              disabled={pageSeguro >= totalPages}
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              aria-label="Página siguiente"
+            >
+              Siguiente
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ✅ MODAL DETALLE DE OPERADOR COMO <dialog> NATIVO */}
       {operadorSeleccionado && (
-        <div className="modal-backdrop" onClick={() => setOperadorSeleccionado(null)}>
+        <dialog
+          ref={dialogRef}
+          className="modal-backdrop-dialog"
+          onClose={() => setOperadorSeleccionado(null)}
+          onCancel={() => setOperadorSeleccionado(null)} // ✅ CIERRA CON ESC O CLIC FUERA
+          aria-labelledby="modal-title-operador-ficha"
+        >
           <div className="modal-card-detail" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header-row">
-              <h3>Ficha Técnica del Operador</h3>
+              <h3 id="modal-title-operador-ficha">Ficha Técnica del Operador</h3>
               <button
                 type="button"
                 className="btn-modal-close"
                 onClick={() => setOperadorSeleccionado(null)}
+                aria-label="Cerrar ficha del operador"
               >
                 ✕
               </button>
@@ -581,45 +666,25 @@ export default function OperadoresView() {
             <div className="modal-detail-content">
               <div className="modal-avatar-area">
                 <div className="large-avatar-circle">
-                  {operadorSeleccionado.nombre.charAt(0)}
+                  <img 
+                    src={`https://randomuser.me/api/portraits/men/${parseInt(operadorSeleccionado.codigo.replace(/\D/g, ''), 10) % 99}.jpg`} 
+                    alt={`Fotografía de ${operadorSeleccionado.nombre}`} 
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }}
+                  />
                 </div>
                 <h4>{operadorSeleccionado.nombre}</h4>
                 <span>{operadorSeleccionado.tipoEquipo} · {operadorSeleccionado.codigo}</span>
               </div>
 
               <div className="modal-data-grid">
-                <div>
-                  <span className="lbl">DNI / NIN:</span>
-                  <strong>{operadorSeleccionado.nin}</strong>
-                </div>
-                <div>
-                  <span className="lbl">Turno:</span>
-                  <strong>{operadorSeleccionado.turno}</strong>
-                </div>
-                <div>
-                  <span className="lbl">Equipo Asignado:</span>
-                  <strong>{operadorSeleccionado.equipo}</strong>
-                </div>
-                <div>
-                  <span className="lbl">Licencia de Conducir:</span>
-                  <strong>{operadorSeleccionado.licencia}</strong>
-                </div>
-                <div>
-                  <span className="lbl">Teléfono de Contacto:</span>
-                  <strong>{operadorSeleccionado.telefono}</strong>
-                </div>
-                <div>
-                  <span className="lbl">Guardia Asignada:</span>
-                  <strong>{operadorSeleccionado.guardia}</strong>
-                </div>
-                <div>
-                  <span className="lbl">Fecha Ingreso:</span>
-                  <strong>{operadorSeleccionado.fechaIngreso || "15/01/2026"}</strong>
-                </div>
-                <div>
-                  <span className="lbl">Estado en el Sistema:</span>
-                  <strong className="text-blue">{operadorSeleccionado.estado}</strong>
-                </div>
+                <div><span className="lbl">DNI / NIN:</span><strong>{operadorSeleccionado.nin}</strong></div>
+                <div><span className="lbl">Turno:</span><strong>{operadorSeleccionado.turno}</strong></div>
+                <div><span className="lbl">Equipo Asignado:</span><strong>{operadorSeleccionado.equipo}</strong></div>
+                <div><span className="lbl">Licencia de Conducir:</span><strong>{operadorSeleccionado.licencia}</strong></div>
+                <div><span className="lbl">Teléfono de Contacto:</span><strong>{operadorSeleccionado.telefono}</strong></div>
+                <div><span className="lbl">Guardia Asignada:</span><strong>{operadorSeleccionado.guardia}</strong></div>
+                <div><span className="lbl">Fecha Ingreso:</span><strong>{operadorSeleccionado.fechaIngreso || "15/01/2026"}</strong></div>
+                <div><span className="lbl">Estado en el Sistema:</span><strong className="text-blue">{operadorSeleccionado.estado}</strong></div>
               </div>
             </div>
 
@@ -633,7 +698,7 @@ export default function OperadoresView() {
               </button>
             </div>
           </div>
-        </div>
+        </dialog>
       )}
     </div>
   );

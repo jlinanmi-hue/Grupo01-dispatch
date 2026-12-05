@@ -28,7 +28,7 @@ export default function TipoEquipo() {
       <header className="tipo-header">
 
         <div className="tipo-user-left">
-          <div className="tipo-user-avatar">
+          <div className="tipo-user-avatar" aria-hidden="true">
             {operador.nombre
               ? operador.nombre.charAt(0).toUpperCase()
               : "O"}
@@ -37,14 +37,14 @@ export default function TipoEquipo() {
             <span className="tipo-user-label">OPERADOR</span>
             <strong>{operador.nombre || "Operador"}</strong>
             <span className="tipo-user-shift">
-              <span className="status-dot"></span>
+              <span className="status-dot" aria-hidden="true"></span>
               Turno {operador.turno || "—"}
             </span>
           </div>
         </div>
 
         <div className="tipo-brand">
-          <div className="tipo-brand-icon">
+          <div className="tipo-brand-icon" aria-hidden="true">
             <svg viewBox="0 0 64 52" fill="none">
               <path d="M4 46L24 8L31 17L15 46H4Z" fill="#F59E0B" />
               <path d="M25 46L43 15L60 46H48L42 34L35 46H25Z" fill="#F97316" />
@@ -80,13 +80,14 @@ export default function TipoEquipo() {
           <button
             className="tipo-card"
             onClick={() => navigate("/equipos?tipo=volquete")}
+            aria-label="Seleccionar categoría Volquetes"
           >
             <div className="tipo-card-top">
-              <span className="tipo-card-number">01</span>
-              <span className="tipo-card-arrow">↗</span>
+              <span className="tipo-card-number" aria-hidden="true">01</span>
+              <span className="tipo-card-arrow" aria-hidden="true">↗</span>
             </div>
 
-            <div className="tipo-card-icon">
+            <div className="tipo-card-icon" aria-hidden="true">
               <svg viewBox="0 0 64 64" fill="none"
                 stroke="currentColor"
                 strokeWidth="2"
@@ -111,7 +112,7 @@ export default function TipoEquipo() {
               </p>
             </div>
 
-            <div className="tipo-card-action">
+            <div className="tipo-card-action" aria-hidden="true">
               <span>SELECCIONAR</span>
               <span className="tipo-action-arrow">→</span>
             </div>
@@ -121,13 +122,14 @@ export default function TipoEquipo() {
           <button
             className="tipo-card"
             onClick={() => navigate("/equipos?tipo=excavadora")}
+            aria-label="Seleccionar categoría Excavadoras"
           >
             <div className="tipo-card-top">
-              <span className="tipo-card-number">02</span>
-              <span className="tipo-card-arrow">↗</span>
+              <span className="tipo-card-number" aria-hidden="true">02</span>
+              <span className="tipo-card-arrow" aria-hidden="true">↗</span>
             </div>
 
-            <div className="tipo-card-icon">
+            <div className="tipo-card-icon" aria-hidden="true">
               <svg viewBox="0 0 64 64" fill="none"
                 stroke="currentColor"
                 strokeWidth="2"
@@ -152,7 +154,7 @@ export default function TipoEquipo() {
               </p>
             </div>
 
-            <div className="tipo-card-action">
+            <div className="tipo-card-action" aria-hidden="true">
               <span>SELECCIONAR</span>
               <span className="tipo-action-arrow">→</span>
             </div>
@@ -176,12 +178,14 @@ export default function TipoEquipo() {
           className="tipo-back"
           onClick={volverAlMenu}
           title="Volver al menú"
+          aria-label="Volver al menú principal"
         >
           <svg viewBox="0 0 24 24" fill="none"
             stroke="currentColor"
             strokeWidth="2"
             strokeLinecap="round"
-            strokeLinejoin="round">
+            strokeLinejoin="round"
+            aria-hidden="true">
             <path d="M19 12H5" />
             <path d="M12 19l-7-7 7-7" />
           </svg>
@@ -189,9 +193,9 @@ export default function TipoEquipo() {
         </button>
 
         <div className="tipo-footer-brand">
-          <span className="footer-mark"></span>
+          <span className="footer-mark" aria-hidden="true"></span>
           DISPATCH
-          <span className="footer-separator">|</span>
+          <span className="footer-separator" aria-hidden="true">|</span>
           <span className="footer-copy">SISTEMA DE GESTIÓN</span>
         </div>
 

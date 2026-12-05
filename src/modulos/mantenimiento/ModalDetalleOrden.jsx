@@ -1,10 +1,18 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 
 function DetalleOrdenContent({ orden, onClose, onActualizarEstado }) {
   const [nuevoEstado, setNuevoEstado] = useState(orden.estado);
-  const [notaCierre, setNotaCierre] = useState(
-    orden.notaCierre || ""
-  );
+  const [notaCierre, setNotaCierre] = useState(orden.notaCierre || "");
+  
+  const dialogRef = useRef(null); // ✅ REF PARA EL MODAL NATIVO
+
+  // ✅ EFECTO PARA ABRIR EL DIALOG
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+    }
+  }, []);
 
   const handleGuardarCambios = (e) => {
     e.preventDefault();
@@ -19,7 +27,13 @@ function DetalleOrdenContent({ orden, onClose, onActualizarEstado }) {
   const isPreventivo = orden.tipo === "preventivo";
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <dialog
+      ref={dialogRef}
+      className="modal-backdrop-dialog"
+      onClose={onClose}
+      onCancel={onClose} // ✅ CIERRA CON ESC O CLIC FUERA
+      aria-labelledby="modal-title-orden"
+    >
       <div
         className="modal-card-detail modal-detalle-orden"
         onClick={(e) => e.stopPropagation()}
@@ -31,6 +45,7 @@ function DetalleOrdenContent({ orden, onClose, onActualizarEstado }) {
               className={`modal-header-icon-box ${
                 isPreventivo ? "preventive-box" : "corrective-box"
               }`}
+              aria-hidden="true"
             >
               {isPreventivo ? (
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -65,7 +80,7 @@ function DetalleOrdenContent({ orden, onClose, onActualizarEstado }) {
                   {orden.estado}
                 </span>
               </div>
-              <h3 className="modal-equipo-title">{orden.id}</h3>
+              <h3 className="modal-equipo-title" id="modal-title-orden">{orden.id}</h3>
               <p className="modal-equipo-subtitle">
                 Equipo: <strong>{orden.equipoCodigo}</strong> · {orden.equipoModelo}
               </p>
@@ -75,7 +90,7 @@ function DetalleOrdenContent({ orden, onClose, onActualizarEstado }) {
             type="button"
             className="btn-modal-close"
             onClick={onClose}
-            aria-label="Cerrar modal"
+            aria-label="Cerrar ventana de detalle de orden"
           >
             ✕
           </button>
@@ -133,8 +148,9 @@ function DetalleOrdenContent({ orden, onClose, onActualizarEstado }) {
           {/* FORMULARIO DE ACTUALIZACIÓN DE ESTADO */}
           <form onSubmit={handleGuardarCambios} className="ot-status-update-box">
             <div className="status-change-row">
-              <label>Cambiar Estado de la Orden:</label>
+              <label htmlFor="orden-nuevoEstado">Cambiar Estado de la Orden:</label>
               <select
+                id="orden-nuevoEstado"
                 value={nuevoEstado}
                 onChange={(e) => setNuevoEstado(e.target.value)}
                 className="select-field"
@@ -146,8 +162,9 @@ function DetalleOrdenContent({ orden, onClose, onActualizarEstado }) {
             </div>
 
             <div className="form-group-item full-width" style={{ marginTop: "10px" }}>
-              <label>Notas de Cierre o Avance Técnico</label>
+              <label htmlFor="orden-notaCierre">Notas de Cierre o Avance Técnico</label>
               <input
+                id="orden-notaCierre"
                 type="text"
                 placeholder="Ej. Cambio de neumático finalizado, torque verificado a 450 lb-ft."
                 value={notaCierre}
@@ -170,7 +187,7 @@ function DetalleOrdenContent({ orden, onClose, onActualizarEstado }) {
           </form>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }
 

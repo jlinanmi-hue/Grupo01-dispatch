@@ -157,40 +157,48 @@ export default function RegistrarOperadorView({ onCancel, onSaveSuccess }) {
       </div>
 
       {/* 2. STEPPER DE 4 ETAPAS */}
-      <div className="registro-stepper">
+      <div className="registro-stepper" role="tablist" aria-label="Pasos de registro de operador">
         <button
           type="button"
+          role="tab"
+          aria-selected={currentStep === 1}
           className={`step-pill ${currentStep > 1 ? "completed" : currentStep === 1 ? "active" : ""}`}
           onClick={() => currentStep > 1 && setCurrentStep(1)}
         >
-          <span className="step-circle">1</span>
+          <span className="step-circle" aria-hidden="true">1</span>
           <span className="step-label">Personales</span>
         </button>
 
         <button
           type="button"
+          role="tab"
+          aria-selected={currentStep === 2}
           className={`step-pill ${currentStep > 2 ? "completed" : currentStep === 2 ? "active" : ""}`}
           onClick={() => currentStep > 2 && setCurrentStep(2)}
         >
-          <span className="step-circle">2</span>
+          <span className="step-circle" aria-hidden="true">2</span>
           <span className="step-label">Laborales</span>
         </button>
 
         <button
           type="button"
+          role="tab"
+          aria-selected={currentStep === 3}
           className={`step-pill ${currentStep > 3 ? "completed" : currentStep === 3 ? "active" : ""}`}
           onClick={() => currentStep > 3 && setCurrentStep(3)}
         >
-          <span className="step-circle">3</span>
+          <span className="step-circle" aria-hidden="true">3</span>
           <span className="step-label">Documentos</span>
         </button>
 
         <button
           type="button"
+          role="tab"
+          aria-selected={currentStep === 4}
           className={`step-pill ${currentStep === 4 ? "active" : ""}`}
           onClick={() => validateStep(1) && validateStep(2) && validateStep(3) && setCurrentStep(4)}
         >
-          <span className="step-circle">4</span>
+          <span className="step-circle" aria-hidden="true">4</span>
           <span className="step-label">Resumen</span>
         </button>
       </div>
@@ -206,41 +214,45 @@ export default function RegistrarOperadorView({ onCancel, onSaveSuccess }) {
 
             <div className="form-grid-three">
               <div className="form-field">
-                <label>Código del operador *</label>
+                <label htmlFor="reg-op-codigo">Código del operador *</label>
                 <input
+                  id="reg-op-codigo"
                   type="text"
                   value={formData.codigo}
                   onChange={(e) => handleChange("codigo", e.target.value)}
                   placeholder="Ej. P-345039"
                 />
-                {errors.codigo && <span className="field-error">{errors.codigo}</span>}
+                {errors.codigo && <span className="field-error" role="alert">{errors.codigo}</span>}
               </div>
 
               <div className="form-field">
-                <label>Nombres *</label>
+                <label htmlFor="reg-op-nombres">Nombres *</label>
                 <input
+                  id="reg-op-nombres"
                   type="text"
                   value={formData.nombres}
                   onChange={(e) => handleChange("nombres", e.target.value)}
                   placeholder="Nombres completos"
                 />
-                {errors.nombres && <span className="field-error">{errors.nombres}</span>}
+                {errors.nombres && <span className="field-error" role="alert">{errors.nombres}</span>}
               </div>
 
               <div className="form-field">
-                <label>Apellidos *</label>
+                <label htmlFor="reg-op-apellidos">Apellidos *</label>
                 <input
+                  id="reg-op-apellidos"
                   type="text"
                   value={formData.apellidos}
                   onChange={(e) => handleChange("apellidos", e.target.value)}
                   placeholder="Apellidos completos"
                 />
-                {errors.apellidos && <span className="field-error">{errors.apellidos}</span>}
+                {errors.apellidos && <span className="field-error" role="alert">{errors.apellidos}</span>}
               </div>
 
               <div className="form-field">
-                <label>DNI / Documento de Identidad *</label>
+                <label htmlFor="reg-op-dni">DNI / Documento de Identidad *</label>
                 <input
+                  id="reg-op-dni"
                   type="text"
                   maxLength={8}
                   value={formData.dni}
@@ -249,23 +261,25 @@ export default function RegistrarOperadorView({ onCancel, onSaveSuccess }) {
                   }
                   placeholder="8 dígitos"
                 />
-                {errors.dni && <span className="field-error">{errors.dni}</span>}
+                {errors.dni && <span className="field-error" role="alert">{errors.dni}</span>}
               </div>
 
               <div className="form-field">
-                <label>N.º de celular *</label>
+                <label htmlFor="reg-op-telefono">N.º de celular *</label>
                 <input
+                  id="reg-op-telefono"
                   type="text"
                   value={formData.telefono}
                   onChange={(e) => handleChange("telefono", e.target.value)}
                   placeholder="Ej. 987 654 321"
                 />
-                {errors.telefono && <span className="field-error">{errors.telefono}</span>}
+                {errors.telefono && <span className="field-error" role="alert">{errors.telefono}</span>}
               </div>
 
               <div className="form-field">
-                <label>Correo Electrónico</label>
+                <label htmlFor="reg-op-email">Correo Electrónico</label>
                 <input
+                  id="reg-op-email"
                   type="email"
                   value={formData.email}
                   onChange={(e) => handleChange("email", e.target.value)}
@@ -274,8 +288,9 @@ export default function RegistrarOperadorView({ onCancel, onSaveSuccess }) {
               </div>
 
               <div className="form-field full-row">
-                <label>Contacto de Emergencia (Nombre y Teléfono)</label>
+                <label htmlFor="reg-op-contactoEmergencia">Contacto de Emergencia (Nombre y Teléfono)</label>
                 <input
+                  id="reg-op-contactoEmergencia"
                   type="text"
                   value={formData.contactoEmergencia}
                   onChange={(e) => handleChange("contactoEmergencia", e.target.value)}
@@ -295,44 +310,48 @@ export default function RegistrarOperadorView({ onCancel, onSaveSuccess }) {
 
             <div className="form-grid-three">
               <div className="form-field">
-                <label>Código del operador *</label>
+                <label htmlFor="reg-op-codigo-lab">Código del operador *</label>
                 <input
+                  id="reg-op-codigo-lab"
                   type="text"
                   value={formData.codigo}
                   onChange={(e) => handleChange("codigo", e.target.value)}
                   placeholder="P-345039"
                 />
-                {errors.codigo && <span className="field-error">{errors.codigo}</span>}
+                {errors.codigo && <span className="field-error" role="alert">{errors.codigo}</span>}
               </div>
 
               <div className="form-field">
-                <label>Fecha de ingreso *</label>
+                <label htmlFor="reg-op-fechaIngreso">Fecha de ingreso *</label>
                 <div className="input-with-icon">
                   <input
+                    id="reg-op-fechaIngreso"
                     type="date"
                     value={formData.fechaIngreso}
                     onChange={(e) => handleChange("fechaIngreso", e.target.value)}
                   />
                 </div>
                 {errors.fechaIngreso && (
-                  <span className="field-error">{errors.fechaIngreso}</span>
+                  <span className="field-error" role="alert">{errors.fechaIngreso}</span>
                 )}
               </div>
 
               <div className="form-field">
-                <label>Empresa / Contratista *</label>
+                <label htmlFor="reg-op-empresa">Empresa / Contratista *</label>
                 <input
+                  id="reg-op-empresa"
                   type="text"
                   value={formData.empresa}
                   onChange={(e) => handleChange("empresa", e.target.value)}
                   placeholder="Nombre de empresa"
                 />
-                {errors.empresa && <span className="field-error">{errors.empresa}</span>}
+                {errors.empresa && <span className="field-error" role="alert">{errors.empresa}</span>}
               </div>
 
               <div className="form-field">
-                <label>Tipo de Operador *</label>
+                <label htmlFor="reg-op-tipoOperador">Tipo de Operador *</label>
                 <select
+                  id="reg-op-tipoOperador"
                   value={formData.tipoOperador}
                   onChange={(e) => handleChange("tipoOperador", e.target.value)}
                 >
@@ -344,8 +363,9 @@ export default function RegistrarOperadorView({ onCancel, onSaveSuccess }) {
               </div>
 
               <div className="form-field">
-                <label>Equipo Principal *</label>
+                <label htmlFor="reg-op-equipoPrincipal">Equipo Principal *</label>
                 <select
+                  id="reg-op-equipoPrincipal"
                   value={formData.equipoPrincipal}
                   onChange={(e) => handleChange("equipoPrincipal", e.target.value)}
                 >
@@ -365,8 +385,9 @@ export default function RegistrarOperadorView({ onCancel, onSaveSuccess }) {
               </div>
 
               <div className="form-field">
-                <label>Turno de Trabajo *</label>
+                <label htmlFor="reg-op-turnoTrabajo">Turno de Trabajo *</label>
                 <select
+                  id="reg-op-turnoTrabajo"
                   value={formData.turnoTrabajo}
                   onChange={(e) => handleChange("turnoTrabajo", e.target.value)}
                 >
@@ -377,8 +398,9 @@ export default function RegistrarOperadorView({ onCancel, onSaveSuccess }) {
               </div>
 
               <div className="form-field">
-                <label>Estado Inicial del Registro</label>
+                <label htmlFor="reg-op-estadoRegistro">Estado Inicial del Registro</label>
                 <select
+                  id="reg-op-estadoRegistro"
                   value={formData.estadoRegistro}
                   onChange={(e) => handleChange("estadoRegistro", e.target.value)}
                 >
@@ -389,8 +411,9 @@ export default function RegistrarOperadorView({ onCancel, onSaveSuccess }) {
               </div>
 
               <div className="form-field">
-                <label>Guardia Asignada</label>
+                <label htmlFor="reg-op-guardiaAsignada">Guardia Asignada</label>
                 <select
+                  id="reg-op-guardiaAsignada"
                   value={formData.guardiaAsignada}
                   onChange={(e) => handleChange("guardiaAsignada", e.target.value)}
                 >
@@ -415,8 +438,9 @@ export default function RegistrarOperadorView({ onCancel, onSaveSuccess }) {
 
               <div className="form-grid-three">
                 <div className="form-field">
-                  <label>Categoría de licencia *</label>
+                  <label htmlFor="reg-op-categoriaLicencia">Categoría de licencia *</label>
                   <select
+                    id="reg-op-categoriaLicencia"
                     value={formData.categoriaLicencia}
                     onChange={(e) => handleChange("categoriaLicencia", e.target.value)}
                   >
@@ -428,33 +452,35 @@ export default function RegistrarOperadorView({ onCancel, onSaveSuccess }) {
                 </div>
 
                 <div className="form-field">
-                  <label>Nº de licencia *</label>
+                  <label htmlFor="reg-op-nroLicencia">Nº de licencia *</label>
                   <input
+                    id="reg-op-nroLicencia"
                     type="text"
                     value={formData.nroLicencia}
                     onChange={(e) => handleChange("nroLicencia", e.target.value)}
                     placeholder="Q-72849102"
                   />
                   {errors.nroLicencia && (
-                    <span className="field-error">{errors.nroLicencia}</span>
+                    <span className="field-error" role="alert">{errors.nroLicencia}</span>
                   )}
                 </div>
 
                 <div className="form-field">
-                  <label>Fecha de vencimiento *</label>
+                  <label htmlFor="reg-op-vencimientoLicencia">Fecha de vencimiento *</label>
                   <input
+                    id="reg-op-vencimientoLicencia"
                     type="date"
                     value={formData.vencimientoLicencia}
                     onChange={(e) => handleChange("vencimientoLicencia", e.target.value)}
                   />
                   {errors.vencimientoLicencia && (
-                    <span className="field-error">{errors.vencimientoLicencia}</span>
+                    <span className="field-error" role="alert">{errors.vencimientoLicencia}</span>
                   )}
                 </div>
               </div>
 
               <div className="archivo-adjunto-box">
-                <div className="adjunto-icon">
+                <div className="adjunto-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
                   </svg>
@@ -480,26 +506,28 @@ export default function RegistrarOperadorView({ onCancel, onSaveSuccess }) {
 
               <div className="form-grid-two">
                 <div className="form-field">
-                  <label>Fecha emisión EMO *</label>
+                  <label htmlFor="reg-op-fechaEmisionEmo">Fecha emisión EMO *</label>
                   <input
+                    id="reg-op-fechaEmisionEmo"
                     type="date"
                     value={formData.fechaEmisionEmo}
                     onChange={(e) => handleChange("fechaEmisionEmo", e.target.value)}
                   />
                   {errors.fechaEmisionEmo && (
-                    <span className="field-error">{errors.fechaEmisionEmo}</span>
+                    <span className="field-error" role="alert">{errors.fechaEmisionEmo}</span>
                   )}
                 </div>
 
                 <div className="form-field">
-                  <label>Fecha de vencimiento EMO *</label>
+                  <label htmlFor="reg-op-fechaVencimientoEmo">Fecha de vencimiento EMO *</label>
                   <input
+                    id="reg-op-fechaVencimientoEmo"
                     type="date"
                     value={formData.fechaVencimientoEmo}
                     onChange={(e) => handleChange("fechaVencimientoEmo", e.target.value)}
                   />
                   {errors.fechaVencimientoEmo && (
-                    <span className="field-error">{errors.fechaVencimientoEmo}</span>
+                    <span className="field-error" role="alert">{errors.fechaVencimientoEmo}</span>
                   )}
                 </div>
               </div>
@@ -530,6 +558,7 @@ export default function RegistrarOperadorView({ onCancel, onSaveSuccess }) {
                         onChange={(e) =>
                           handleUpdateCertificacion(cert.id, "nombre", e.target.value)
                         }
+                        aria-label="Nombre de certificación"
                       />
                     </div>
 
@@ -541,6 +570,7 @@ export default function RegistrarOperadorView({ onCancel, onSaveSuccess }) {
                         onChange={(e) =>
                           handleUpdateCertificacion(cert.id, "centro", e.target.value)
                         }
+                        aria-label="Centro de capacitación"
                       />
                     </div>
 
@@ -552,6 +582,7 @@ export default function RegistrarOperadorView({ onCancel, onSaveSuccess }) {
                         onChange={(e) =>
                           handleUpdateCertificacion(cert.id, "fechaFin", e.target.value)
                         }
+                        aria-label="Fecha de finalización de la certificación"
                       />
                     </div>
 
@@ -560,6 +591,7 @@ export default function RegistrarOperadorView({ onCancel, onSaveSuccess }) {
                       className="btn-remove-cert"
                       onClick={() => handleRemoveCertificacion(cert.id)}
                       title="Eliminar certificación"
+                      aria-label={`Eliminar certificación ${cert.nombre || 'vacía'}`}
                     >
                       ✕
                     </button>
@@ -581,7 +613,7 @@ export default function RegistrarOperadorView({ onCancel, onSaveSuccess }) {
         {currentStep === 4 && (
           <div className="form-step-content resumen-layout-grid">
             <div className="resumen-operator-card">
-              <div className="resumen-avatar-circle">
+              <div className="resumen-avatar-circle" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
                   <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                   <circle cx="12" cy="7" r="4" />

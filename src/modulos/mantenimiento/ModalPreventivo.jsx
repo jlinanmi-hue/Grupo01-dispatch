@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 
 export default function ModalPreventivo({
   isOpen,
@@ -19,6 +19,19 @@ export default function ModalPreventivo({
   });
 
   const [errores, setErrores] = useState({});
+  const dialogRef = useRef(null); // ✅ REF PARA EL MODAL NATIVO
+
+  // ✅ EFECTO PARA ABRIR/CERRAR EL DIALOG
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (isOpen) {
+      dialog.showModal();
+    } else {
+      dialog.close();
+    }
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -76,7 +89,13 @@ export default function ModalPreventivo({
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <dialog
+      ref={dialogRef}
+      className="modal-backdrop-dialog"
+      onClose={onClose}
+      onCancel={onClose} // ✅ SE CIERRA AL HACER CLIC FUERA O PRESIONAR ESC
+      aria-labelledby="modal-title-preventivo"
+    >
       <div
         className="modal-card-detail modal-preventivo-enhanced"
         onClick={(e) => e.stopPropagation()}
@@ -84,7 +103,7 @@ export default function ModalPreventivo({
         {/* CABECERA */}
         <div className="modal-header-row">
           <div className="modal-title-with-icon">
-            <div className="modal-header-icon-box preventive-box">
+            <div className="modal-header-icon-box preventive-box" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
                 <line x1="16" y1="2" x2="16" y2="6" />
@@ -93,7 +112,7 @@ export default function ModalPreventivo({
               </svg>
             </div>
             <div>
-              <h3>Programar Mantenimiento Preventivo</h3>
+              <h3 id="modal-title-preventivo">Programar Mantenimiento Preventivo</h3>
               <p className="modal-subtext">
                 Planificación anticipada por horómetro y rutina periódica de taller
               </p>
@@ -103,15 +122,15 @@ export default function ModalPreventivo({
             type="button"
             className="btn-modal-close"
             onClick={onClose}
-            aria-label="Cerrar modal"
+            aria-label="Cerrar ventana de programación preventiva"
           >
             ✕
           </button>
         </div>
 
         {/* ALERTA DE VALIDACIÓN PREVENTIVA */}
-        <div className="alert-notice-box preventive-notice">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <div className="alert-notice-box preventive-notice" role="alert">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <circle cx="12" cy="12" r="10" />
             <line x1="12" y1="8" x2="12" y2="12" />
             <line x1="12" y1="16" x2="12.01" y2="16" />
@@ -127,16 +146,17 @@ export default function ModalPreventivo({
           {/* SECCIÓN 1: ASIGNACIÓN DE UNIDAD Y SERVICIO */}
           <div className="modal-form-section">
             <div className="modal-section-header">
-              <span className="section-step-num">1</span>
+              <span className="section-step-num" aria-hidden="true">1</span>
               <h4>Selección de Unidad y Tipo de Servicio</h4>
             </div>
 
             <div className="modal-form-grid">
               <div className="form-group-item">
-                <label>
+                <label htmlFor="prev-equipoCodigo">
                   Máquina / Equipo <span className="req">*</span>
                 </label>
                 <select
+                  id="prev-equipoCodigo"
                   name="equipoCodigo"
                   value={formData.equipoCodigo}
                   onChange={handleChange}
@@ -157,10 +177,11 @@ export default function ModalPreventivo({
               </div>
 
               <div className="form-group-item">
-                <label>
+                <label htmlFor="prev-tipoRutina">
                   Rutina / Servicio Preventivo <span className="req">*</span>
                 </label>
                 <select
+                  id="prev-tipoRutina"
                   name="tipoRutina"
                   value={formData.tipoRutina}
                   onChange={handleChange}
@@ -193,30 +214,36 @@ export default function ModalPreventivo({
           {/* SECCIÓN 2: PLANIFICACIÓN DE FECHA Y HORARIO */}
           <div className="modal-form-section">
             <div className="modal-section-header">
-              <span className="section-step-num">2</span>
+              <span className="section-step-num" aria-hidden="true">2</span>
               <h4>Programación de Parada Operativa</h4>
             </div>
 
             <div className="modal-form-grid">
               <div className="form-group-item">
-                <label>
+                <label htmlFor="prev-fechaProgramada">
                   Fecha Programada <span className="req">*</span>
                 </label>
                 <input
+                  id="prev-fechaProgramada"
                   type="date"
                   name="fechaProgramada"
                   value={formData.fechaProgramada}
                   onChange={handleChange}
                   className={errores.fechaProgramada ? "input-error" : ""}
+                  aria-invalid={!!errores.fechaProgramada}
+                  aria-describedby={errores.fechaProgramada ? "err-prev-fecha" : undefined}
                 />
                 {errores.fechaProgramada && (
-                  <span className="err-msg">{errores.fechaProgramada}</span>
+                  <span id="err-prev-fecha" className="err-msg" role="alert">{errores.fechaProgramada}</span>
                 )}
               </div>
 
               <div className="form-group-item">
-                <label>Taller / Bahía de Trabajo <span className="req">*</span></label>
+                <label htmlFor="prev-tallerBahia">
+                  Taller / Bahía de Trabajo <span className="req">*</span>
+                </label>
                 <select
+                  id="prev-tallerBahia"
                   name="tallerBahia"
                   value={formData.tallerBahia}
                   onChange={handleChange}
@@ -230,26 +257,30 @@ export default function ModalPreventivo({
               </div>
 
               <div className="form-group-item">
-                <label>
+                <label htmlFor="prev-horaInicio">
                   Hora Inicio de Parada <span className="req">*</span>
                 </label>
                 <input
+                  id="prev-horaInicio"
                   type="time"
                   name="horaInicio"
                   value={formData.horaInicio}
                   onChange={handleChange}
                   className={errores.horaInicio ? "input-error" : ""}
+                  aria-invalid={!!errores.horaInicio}
+                  aria-describedby={errores.horaInicio ? "err-prev-horario" : undefined}
                 />
                 {errores.horaInicio && (
-                  <span className="err-msg">{errores.horaInicio}</span>
+                  <span id="err-prev-horario" className="err-msg" role="alert">{errores.horaInicio}</span>
                 )}
               </div>
 
               <div className="form-group-item">
-                <label>
+                <label htmlFor="prev-horaFin">
                   Hora Fin Estimada <span className="req">*</span>
                 </label>
                 <input
+                  id="prev-horaFin"
                   type="time"
                   name="horaFin"
                   value={formData.horaFin}
@@ -262,31 +293,35 @@ export default function ModalPreventivo({
           {/* SECCIÓN 3: PERSONAL TÉCNICO Y PLAN DE TAREAS */}
           <div className="modal-form-section">
             <div className="modal-section-header">
-              <span className="section-step-num">3</span>
+              <span className="section-step-num" aria-hidden="true">3</span>
               <h4>Técnico Responsable y Alcance de Trabajo</h4>
             </div>
 
             <div className="modal-form-grid">
               <div className="form-group-item">
-                <label>
+                <label htmlFor="prev-tecnicoResponsable">
                   Técnico Mecánico Responsable <span className="req">*</span>
                 </label>
                 <input
+                  id="prev-tecnicoResponsable"
                   type="text"
                   name="tecnicoResponsable"
                   placeholder="Ej. Ing. Marcos Valdivia"
                   value={formData.tecnicoResponsable}
                   onChange={handleChange}
                   className={errores.tecnicoResponsable ? "input-error" : ""}
+                  aria-invalid={!!errores.tecnicoResponsable}
+                  aria-describedby={errores.tecnicoResponsable ? "err-prev-tecnico" : undefined}
                 />
                 {errores.tecnicoResponsable && (
-                  <span className="err-msg">{errores.tecnicoResponsable}</span>
+                  <span id="err-prev-tecnico" className="err-msg" role="alert">{errores.tecnicoResponsable}</span>
                 )}
               </div>
 
               <div className="form-group-item">
-                <label>Horómetro Proyectado de Servicio</label>
+                <label htmlFor="prev-horometroProyectado">Horómetro Proyectado de Servicio</label>
                 <input
+                  id="prev-horometroProyectado"
                   type="number"
                   name="horometroProyectado"
                   placeholder="Ej. 600 (estimado al entrar al taller)"
@@ -296,8 +331,9 @@ export default function ModalPreventivo({
               </div>
 
               <div className="form-group-item full-width">
-                <label>Lista de Tareas e Insumos Programados</label>
+                <label htmlFor="prev-tareas">Lista de Tareas e Insumos Programados</label>
                 <textarea
+                  id="prev-tareas"
                   name="tareas"
                   rows={3}
                   value={formData.tareas}
@@ -319,7 +355,7 @@ export default function ModalPreventivo({
               Cancelar
             </button>
             <button type="submit" className="btn-modal-submit btn-submit-preventive">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
                 <polyline points="20 6 9 17 4 12" />
               </svg>
               Guardar y Programar Preventivo
@@ -327,6 +363,6 @@ export default function ModalPreventivo({
           </div>
         </form>
       </div>
-    </div>
+    </dialog>
   );
 }

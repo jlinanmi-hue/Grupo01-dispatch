@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import ModalPreventivo from "./ModalPreventivo";
 import ModalCorrectivo from "./ModalCorrectivo";
 import ModalDetalleOrden from "./ModalDetalleOrden";
+import "../../styles/Mantenimiento.css";
 
 export default function MantenimientoView({ isEmbeddedSection = false }) {
   // 1. Catálogo de equipos disponibles (de localStorage o fallback)
@@ -243,11 +244,15 @@ export default function MantenimientoView({ isEmbeddedSection = false }) {
     mostrarToast(`¡Orden ${ordenActualizada.id} actualizada a: ${ordenActualizada.estado}!`);
   };
 
-  // MÉTRICAS Y CÁLCULOS
-  const totalPreventivos = ordenes.filter((o) => o.tipo === "preventivo").length;
-  const totalCorrectivos = ordenes.filter((o) => o.tipo === "correctivo").length;
-  const equiposEnTaller = ordenes.filter((o) => o.estado === "En Taller").length;
-  const ordenesCompletadas = ordenes.filter((o) => o.estado === "Completado").length;
+  // Optimización: MÉTRICAS Y CÁLCULOS en un solo useMemo
+  const metricas = useMemo(() => {
+    return {
+      totalPreventivos: ordenes.filter((o) => o.tipo === "preventivo").length,
+      totalCorrectivos: ordenes.filter((o) => o.tipo === "correctivo").length,
+      equiposEnTaller: ordenes.filter((o) => o.estado === "En Taller").length,
+      ordenesCompletadas: ordenes.filter((o) => o.estado === "Completado").length,
+    };
+  }, [ordenes]);
 
   // Filtrado de la tabla
   const ordenesFiltradas = useMemo(() => {
@@ -285,8 +290,8 @@ export default function MantenimientoView({ isEmbeddedSection = false }) {
     <div className="mantenimiento-view-container">
       {/* TOAST DE CONFIRMACIÓN */}
       {toastMensaje && (
-        <div className="toast-success-banner">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <div className="toast-success-banner" role="status" aria-live="polite">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
             <polyline points="22 4 12 14.01 9 11.01" />
           </svg>
@@ -311,7 +316,7 @@ export default function MantenimientoView({ isEmbeddedSection = false }) {
             className="btn-action-primary"
             onClick={() => setModalPreventivoOpen(true)}
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
               <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
               <line x1="16" y1="2" x2="16" y2="6" />
               <line x1="8" y1="2" x2="8" y2="6" />
@@ -328,7 +333,7 @@ export default function MantenimientoView({ isEmbeddedSection = false }) {
             onClick={() => setModalCorrectivoOpen(true)}
             title="Reportar incidente o falla mecánica inmediata"
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
               <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
               <line x1="12" y1="9" x2="12" y2="13" />
               <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -341,9 +346,11 @@ export default function MantenimientoView({ isEmbeddedSection = false }) {
       {/* BARRA DE CONTROLES Y PESTAÑAS RÁPIDAS */}
       <div className="mantenimiento-controls-row">
         {/* PESTAÑAS DE FILTRO */}
-        <div className="mantenimiento-tab-pills">
+        <div className="mantenimiento-tab-pills" role="tablist" aria-label="Filtros de órdenes de mantenimiento">
           <button
             type="button"
+            role="tab"
+            aria-selected={tabFiltro === "todos"}
             className={`mant-tab-btn ${tabFiltro === "todos" ? "active" : ""}`}
             onClick={() => {
               setTabFiltro("todos");
@@ -354,49 +361,57 @@ export default function MantenimientoView({ isEmbeddedSection = false }) {
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={tabFiltro === "preventivo"}
             className={`mant-tab-btn ${tabFiltro === "preventivo" ? "active" : ""}`}
             onClick={() => {
               setTabFiltro("preventivo");
               setCurrentPage(1);
             }}
           >
-            📅 Preventivos ({totalPreventivos})
+            📅 Preventivos ({metricas.totalPreventivos})
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={tabFiltro === "correctivo"}
             className={`mant-tab-btn ${tabFiltro === "correctivo" ? "active" : ""}`}
             onClick={() => {
               setTabFiltro("correctivo");
               setCurrentPage(1);
             }}
           >
-            ⚡ Correctivos ({totalCorrectivos})
+            ⚡ Correctivos ({metricas.totalCorrectivos})
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={tabFiltro === "taller"}
             className={`mant-tab-btn ${tabFiltro === "taller" ? "active" : ""}`}
             onClick={() => {
               setTabFiltro("taller");
               setCurrentPage(1);
             }}
           >
-            🔧 En Taller ({equiposEnTaller})
+            🔧 En Taller ({metricas.equiposEnTaller})
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={tabFiltro === "completado"}
             className={`mant-tab-btn ${tabFiltro === "completado" ? "active" : ""}`}
             onClick={() => {
               setTabFiltro("completado");
               setCurrentPage(1);
             }}
           >
-            ✓ Completados ({ordenesCompletadas})
+            ✓ Completados ({metricas.ordenesCompletadas})
           </button>
         </div>
 
         {/* BUSCADOR */}
         <div className="search-multi-input mant-search">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <circle cx="11" cy="11" r="8" />
             <line x1="21" y1="21" x2="16.65" y2="16.65" />
           </svg>
@@ -408,6 +423,7 @@ export default function MantenimientoView({ isEmbeddedSection = false }) {
               setBusqueda(e.target.value);
               setCurrentPage(1);
             }}
+            aria-label="Buscar órdenes de mantenimiento"
           />
           {busqueda && (
             <button
@@ -417,6 +433,7 @@ export default function MantenimientoView({ isEmbeddedSection = false }) {
                 setBusqueda("");
                 setCurrentPage(1);
               }}
+              aria-label="Limpiar búsqueda"
             >
               ✕
             </button>
@@ -508,8 +525,9 @@ export default function MantenimientoView({ isEmbeddedSection = false }) {
                       setModalDetalleOpen(true);
                     }}
                     title="Ver detalles de la orden"
+                    aria-label={`Ver ficha de la orden ${ord.id}`}
                   >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                       <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
                       <circle cx="12" cy="12" r="3" />
                     </svg>
@@ -523,7 +541,7 @@ export default function MantenimientoView({ isEmbeddedSection = false }) {
               <tr>
                 <td colSpan={9} className="table-empty-row">
                   <div className="empty-state-box">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                       <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
                       <line x1="16" y1="2" x2="16" y2="6" />
                       <line x1="8" y1="2" x2="8" y2="6" />
@@ -551,8 +569,9 @@ export default function MantenimientoView({ isEmbeddedSection = false }) {
                 className="page-nav-btn"
                 disabled={pageSeguro <= 1}
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                aria-label="Página anterior"
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
                   <polyline points="15 18 9 12 15 6" />
                 </svg>
                 Anterior
@@ -565,6 +584,8 @@ export default function MantenimientoView({ isEmbeddedSection = false }) {
                     type="button"
                     className={`page-num-pill ${num === pageSeguro ? "active" : ""}`}
                     onClick={() => setCurrentPage(num)}
+                    aria-label={`Ir a la página ${num}`}
+                    aria-current={num === pageSeguro ? "page" : undefined}
                   >
                     {num}
                   </button>
@@ -576,9 +597,10 @@ export default function MantenimientoView({ isEmbeddedSection = false }) {
                 className="page-nav-btn"
                 disabled={pageSeguro >= totalPages}
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                aria-label="Página siguiente"
               >
                 Siguiente
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
                   <polyline points="9 18 15 12 9 6" />
                 </svg>
               </button>

@@ -2,6 +2,11 @@ import { useState, useMemo } from "react";
 import ModalRegistrarEquipo from "./ModalRegistrarEquipo";
 import ModalDetalleEquipo from "./ModalDetalleEquipo";
 
+// --- IMPORTACIÓN DE TUS ICONOS PNG (Ruta corregida) ---
+import iconoVolquete from "../../assets/icons/volquete.png";
+import iconoExcavadora from "../../assets/icons/excavadora.png";
+import iconoCamion from "../../assets/icons/camion_minero.png";
+
 export default function EquiposView({ filterType = "todos" }) {
   // Catálogo completo de equipos mineros con VIN, Marca/Modelo, Capacidad, Año y Horómetro
   const [equipos, setEquipos] = useState(() => {
@@ -332,17 +337,31 @@ export default function EquiposView({ filterType = "todos" }) {
     });
   }, [equipos, busqueda, filtroCategoria, filtroEstado]);
 
-  // Conteos para los estados
-  const conteoDisponibles = equipos.filter((e) => e.estado === "disponible").length;
-  const conteoOperando = equipos.filter((e) => e.estado === "bloqueado").length;
-  const conteoMantenimiento = equipos.filter((e) => e.estado === "mantenimiento").length;
+  // Optimización: Conteos para los estados en un solo useMemo
+  const conteos = useMemo(() => {
+    return {
+      disponibles: equipos.filter((e) => e.estado === "disponible").length,
+      operando: equipos.filter((e) => e.estado === "bloqueado").length,
+      mantenimiento: equipos.filter((e) => e.estado === "mantenimiento").length,
+    };
+  }, [equipos]);
+
+  // --- FUNCIÓN PARA ELEGIR EL ICONO PNG ---
+  const getIcono = (categoria) => {
+    if (!categoria) return iconoVolquete;
+    const cat = categoria.toLowerCase();
+    
+    if (cat.includes("excavadora")) return iconoExcavadora;
+    if (cat.includes("camion") || cat.includes("camión")) return iconoCamion;
+    return iconoVolquete; // Por defecto
+  };
 
   return (
     <div className="equipos-view-container">
       {/* TOAST DE CONFIRMACIÓN */}
       {toastMensaje && (
-        <div className="toast-success-banner">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <div className="toast-success-banner" role="status" aria-live="polite">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
             <polyline points="22 4 12 14.01 9 11.01" />
           </svg>
@@ -366,7 +385,7 @@ export default function EquiposView({ filterType = "todos" }) {
             className="btn-action-primary"
             onClick={() => setModalRegistrarOpen(true)}
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
               <line x1="12" y1="5" x2="12" y2="19" />
               <line x1="5" y1="12" x2="19" y2="12" />
             </svg>
@@ -379,7 +398,7 @@ export default function EquiposView({ filterType = "todos" }) {
       <div className="operadores-controls-bar equipos-controls-bar">
         {/* BUSCADOR */}
         <div className="search-multi-input">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <circle cx="11" cy="11" r="8" />
             <line x1="21" y1="21" x2="16.65" y2="16.65" />
           </svg>
@@ -388,12 +407,14 @@ export default function EquiposView({ filterType = "todos" }) {
             placeholder="Buscar por código, modelo (Caterpillar, Komatsu), VIN, capacidad..."
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
+            aria-label="Buscar equipos"
           />
           {busqueda && (
             <button
               type="button"
               className="clear-search-btn"
               onClick={() => setBusqueda("")}
+              aria-label="Limpiar búsqueda"
             >
               ✕
             </button>
@@ -405,8 +426,9 @@ export default function EquiposView({ filterType = "todos" }) {
 
         {/* COMBOBOX CATEGORÍAS */}
         <div className="filter-dropdown-wrap">
-          <span className="filter-dropdown-label">Categoría:</span>
+          <label htmlFor="filtro-categoria" className="filter-dropdown-label">Categoría:</label>
           <select
+            id="filtro-categoria"
             value={filtroCategoria}
             onChange={(e) => setFiltroCategoria(e.target.value)}
             className="filter-select"
@@ -433,16 +455,17 @@ export default function EquiposView({ filterType = "todos" }) {
 
         {/* COMBOBOX ESTADOS */}
         <div className="filter-dropdown-wrap">
-          <span className="filter-dropdown-label">Estado:</span>
+          <label htmlFor="filtro-estado" className="filter-dropdown-label">Estado:</label>
           <select
+            id="filtro-estado"
             value={filtroEstado}
             onChange={(e) => setFiltroEstado(e.target.value)}
             className="filter-select"
           >
             <option value="todos">Todos los Estados ({equipos.length})</option>
-            <option value="disponible">Disponibles ({conteoDisponibles})</option>
-            <option value="bloqueado">En Operación ({conteoOperando})</option>
-            <option value="mantenimiento">En Mantenimiento ({conteoMantenimiento})</option>
+            <option value="disponible">Disponibles ({conteos.disponibles})</option>
+            <option value="bloqueado">En Operación ({conteos.operando})</option>
+            <option value="mantenimiento">En Mantenimiento ({conteos.mantenimiento})</option>
           </select>
         </div>
       </div>
@@ -451,10 +474,9 @@ export default function EquiposView({ filterType = "todos" }) {
       <div className="equipos-grid">
         {listaFiltrada.map((eq) => {
           return (
-            <div
+            <article
               key={eq.codigo}
               className={`equipo-tile ${eq.estado}`}
-              onClick={() => handleVerDetalle(eq)}
             >
               {/* CABECERA DE LA TARJETA */}
               <div className="tile-header">
@@ -468,15 +490,15 @@ export default function EquiposView({ filterType = "todos" }) {
                 </div>
 
                 {/* BOTONES OJITO Y LAPICITO */}
-                <div className="card-quick-actions" onClick={(e) => e.stopPropagation()}>
+                <div className="card-quick-actions">
                   <button
                     type="button"
                     className="card-action-icon-btn eye-btn"
                     onClick={() => handleVerDetalle(eq)}
                     title="Ver ficha técnica completa (Ojito)"
-                    aria-label="Ver ficha técnica"
+                    aria-label={`Ver ficha técnica de ${eq.codigo}`}
                   >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                       <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
                       <circle cx="12" cy="12" r="3" />
                     </svg>
@@ -487,9 +509,9 @@ export default function EquiposView({ filterType = "todos" }) {
                     className="card-action-icon-btn pencil-btn"
                     onClick={() => handleEditarEquipo(eq)}
                     title="Editar datos del equipo (Lapicito)"
-                    aria-label="Editar datos"
+                    aria-label={`Editar datos de ${eq.codigo}`}
                   >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                       <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
                       <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
                     </svg>
@@ -499,29 +521,17 @@ export default function EquiposView({ filterType = "todos" }) {
 
               {/* CENTRO DE LA TARJETA */}
               <div className="tile-center">
-                <div className="equipo-cod-icon">
-                  {eq.categoria === "Excavadora" ? (
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                      <path d="M3 17h18" />
-                      <circle cx="7" cy="17" r="2" />
-                      <circle cx="17" cy="17" r="2" />
-                      <path d="M5 14l2-6h9l2 6" />
-                    </svg>
-                  ) : eq.categoria === "Camión Minero" ? (
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                      <rect x="1" y="3" width="15" height="13" rx="2" />
-                      <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
-                      <circle cx="5.5" cy="18.5" r="2.5" />
-                      <circle cx="18.5" cy="18.5" r="2.5" />
-                    </svg>
-                  ) : (
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                      <path d="M2 7h12v11H2z" />
-                      <path d="M14 11h4l4 4v3h-8z" />
-                      <circle cx="6" cy="19" r="2" />
-                      <circle cx="18" cy="19" r="2" />
-                    </svg>
-                  )}
+                {/* ICONO PNG REALISTA */}
+                <div className="equipo-cod-icon" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginBottom: '15px' }}>
+                  <img 
+                    src={getIcono(eq.categoria)} 
+                    alt={`Icono de ${eq.categoria}`} 
+                    style={{ 
+                      width: '70px',
+                      height: '70px', 
+                      objectFit: 'contain' 
+                    }} 
+                  />
                 </div>
 
                 <h3 className="tile-codigo">{eq.codigo}</h3>
@@ -533,6 +543,10 @@ export default function EquiposView({ filterType = "todos" }) {
                   </span>
                   <span className="spec-chip horometro">
                     ⏱ {eq.horometro}h
+                  </span>
+                  {/* NUEVO CHIP DE KILOMETRAJE */}
+                  <span className="spec-chip kilometraje">
+                    🛣️ {eq.kilometraje ? `${eq.kilometraje} km` : '0 km'}
                   </span>
                   <span className="spec-chip">
                     Año {eq.anio}
@@ -551,25 +565,22 @@ export default function EquiposView({ filterType = "todos" }) {
                 <button
                   type="button"
                   className="tile-btn-detail"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleVerDetalle(eq);
-                  }}
+                  onClick={() => handleVerDetalle(eq)}
                 >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
                     <circle cx="12" cy="12" r="3" />
                   </svg>
                   Ficha Técnica
                 </button>
               </div>
-            </div>
+            </article>
           );
         })}
 
         {listaFiltrada.length === 0 && (
           <div className="equipos-empty-state">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
               <circle cx="11" cy="11" r="8" />
               <line x1="21" y1="21" x2="16.65" y2="16.65" />
             </svg>

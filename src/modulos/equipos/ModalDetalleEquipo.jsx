@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 
 function ModalDetalleContent({
   equipo,
@@ -7,6 +7,8 @@ function ModalDetalleContent({
   onGuardarEdicion,
 }) {
   const [editing, setEditing] = useState(isEditMode);
+  const dialogRef = useRef(null); // ✅ REF PARA EL MODAL NATIVO
+  
   const [formData, setFormData] = useState(() => ({
     codigo: equipo.codigo || "",
     categoria: equipo.categoria || "Volquete",
@@ -18,6 +20,14 @@ function ModalDetalleContent({
     estado: equipo.estado || "disponible",
     motivo: equipo.motivo || "",
   }));
+
+  // ✅ EFECTO PARA ABRIR EL DIALOG NATIVO
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+    }
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -41,7 +51,13 @@ function ModalDetalleContent({
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <dialog
+      ref={dialogRef}
+      className="modal-backdrop-dialog"
+      onClose={onClose}
+      onCancel={onClose} // ✅ SE CIERRA AL HACER CLIC FUERA O PRESIONAR ESC
+      aria-labelledby="modal-title-equipo"
+    >
       <div
         className="modal-card-detail modal-detalle-equipo"
         onClick={(e) => e.stopPropagation()}
@@ -49,7 +65,7 @@ function ModalDetalleContent({
         {/* CABECERA */}
         <div className="modal-header-row">
           <div className="modal-title-with-icon">
-            <div className="modal-header-icon-box machine">
+            <div className="modal-header-icon-box machine" aria-hidden="true">
               {equipo.categoria === "Excavadora" ? (
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M3 17h18" />
@@ -84,7 +100,7 @@ function ModalDetalleContent({
                   {equipo.estado === "mantenimiento" && "En Mantenimiento"}
                 </span>
               </div>
-              <h3 className="modal-equipo-title">{equipo.codigo}</h3>
+              <h3 className="modal-equipo-title" id="modal-title-equipo">{equipo.codigo}</h3>
               <p className="modal-equipo-subtitle">
                 {equipo.marcaModelo || "Equipo Minero Pesado"}
               </p>
@@ -98,8 +114,9 @@ function ModalDetalleContent({
                 className="btn-toggle-edit"
                 onClick={() => setEditing(true)}
                 title="Editar datos de este equipo"
+                aria-label="Editar datos del equipo"
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                   <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
                   <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
                 </svg>
@@ -110,7 +127,7 @@ function ModalDetalleContent({
               type="button"
               className="btn-modal-close"
               onClick={onClose}
-              aria-label="Cerrar modal"
+              aria-label="Cerrar ventana de detalles"
             >
               ✕
             </button>
@@ -185,8 +202,9 @@ function ModalDetalleContent({
           <form onSubmit={handleSave} className="modal-form-body">
             <div className="modal-form-grid">
               <div className="form-group-item full-width">
-                <label>Marca y Modelo Real</label>
+                <label htmlFor="edit-marcaModelo">Marca y Modelo Real</label>
                 <input
+                  id="edit-marcaModelo"
                   type="text"
                   name="marcaModelo"
                   value={formData.marcaModelo}
@@ -196,8 +214,9 @@ function ModalDetalleContent({
               </div>
 
               <div className="form-group-item">
-                <label>N° Serie / VIN</label>
+                <label htmlFor="edit-vin">N° Serie / VIN</label>
                 <input
+                  id="edit-vin"
                   type="text"
                   name="vin"
                   value={formData.vin}
@@ -207,8 +226,9 @@ function ModalDetalleContent({
               </div>
 
               <div className="form-group-item">
-                <label>Capacidad / Tonelaje</label>
+                <label htmlFor="edit-capacidad">Capacidad / Tonelaje</label>
                 <input
+                  id="edit-capacidad"
                   type="text"
                   name="capacidad"
                   value={formData.capacidad}
@@ -218,8 +238,9 @@ function ModalDetalleContent({
               </div>
 
               <div className="form-group-item">
-                <label>Año Fabricación</label>
+                <label htmlFor="edit-anio">Año Fabricación</label>
                 <input
+                  id="edit-anio"
                   type="number"
                   name="anio"
                   value={formData.anio}
@@ -228,8 +249,9 @@ function ModalDetalleContent({
               </div>
 
               <div className="form-group-item">
-                <label>Horómetro Actual (Horas)</label>
+                <label htmlFor="edit-horometro">Horómetro Actual (Horas)</label>
                 <input
+                  id="edit-horometro"
                   type="number"
                   name="horometro"
                   value={formData.horometro}
@@ -239,8 +261,9 @@ function ModalDetalleContent({
               </div>
 
               <div className={`form-group-item ${formData.estado === "mantenimiento" ? "" : "full-width"}`}>
-                <label>Estado del Equipo</label>
+                <label htmlFor="edit-estado">Estado del Equipo</label>
                 <select
+                  id="edit-estado"
                   name="estado"
                   value={formData.estado}
                   onChange={handleChange}
@@ -254,8 +277,9 @@ function ModalDetalleContent({
 
               {formData.estado === "mantenimiento" && (
                 <div className="form-group-item">
-                  <label>Motivo de Mantenimiento</label>
+                  <label htmlFor="edit-motivo">Motivo de Mantenimiento</label>
                   <input
+                    id="edit-motivo"
                     type="text"
                     name="motivo"
                     value={formData.motivo}
@@ -274,7 +298,7 @@ function ModalDetalleContent({
                 Cancelar Edición
               </button>
               <button type="submit" className="btn-modal-submit">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
                 Guardar Cambios
@@ -283,7 +307,7 @@ function ModalDetalleContent({
           </form>
         )}
       </div>
-    </div>
+    </dialog>
   );
 }
 

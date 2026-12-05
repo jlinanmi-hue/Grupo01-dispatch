@@ -450,3 +450,35 @@ html, body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ========================================
+   ✅ NUEVO: ESTILOS PARA EL MODAL NATIVO <dialog>
+   ======================================== */
+
+/* El contenedor del dialog */
+.modal-backdrop-dialog {
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: auto; /* Para que se centre en la pantalla */
+}
+
+/* El fondo oscuro (backdrop) que genera automáticamente la etiqueta <dialog> */
+.modal-backdrop-dialog::backdrop {
+  background-color: rgba(11, 29, 54, 0.85); /* Tu fondo azul */
+  backdrop-filter: blur(4px);
+}
+
+/* Para evitar que el contenido del modal se salga de la pantalla si es muy largo */
+.modal-card-detail {
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-dialog-backdrop-fix {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

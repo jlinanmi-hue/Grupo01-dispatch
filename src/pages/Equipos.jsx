@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+
 // Icono SVG de volquete
 function IconoVolquete() {
   return (
@@ -8,7 +9,8 @@ function IconoVolquete() {
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
-      width="32" height="32">
+      width="32" height="32"
+      aria-hidden="true">
       <path d="M6 44h36v-9H10z" />
       <path d="M10 35V18h20l6 8v9" />
       <path d="M36 35h22v9" />
@@ -28,7 +30,8 @@ function IconoExcavadora() {
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
-      width="32" height="32">
+      width="32" height="32"
+      aria-hidden="true">
       <path d="M8 44h24v-8H8z" />
       <path d="M8 36v-6h16v6" />
       <path d="M24 32l12-14" />
@@ -62,42 +65,43 @@ export default function Equipos() {
     minute: "2-digit",
   });
 
+  // ✅ CORRECCIÓN APLICADA AQUÍ
   useEffect(() => {
+    const cargarEquipos = async () => {
+      setLoading(true);
+      try {
+        // === BACKEND REAL (cuando esté listo) ===
+        // const res = await api.get(`/equipos?tipo=${tipo}&disponibles=true`);
+        // setEquipos(res.data);
+
+        // === MODO PRUEBA ===
+        const datosPrueba = {
+          volquete: [
+            { codigo: "EOV-140", disponible: true },
+            { codigo: "EOV-141", disponible: true },
+            { codigo: "EOV-142", disponible: true },
+            { codigo: "EOV-143", disponible: true },
+            { codigo: "EOV-144", disponible: true },
+            { codigo: "EOV-145", disponible: true },
+            { codigo: "EOV-146", disponible: true },
+            { codigo: "EOV-147", disponible: true },
+            { codigo: "EOV-148", disponible: true },
+          ],
+          excavadora: [
+            { codigo: "EEX-040", disponible: true },
+            { codigo: "EEX-041", disponible: true },
+            { codigo: "EEX-042", disponible: true },
+            { codigo: "EEX-043", disponible: true },
+          ],
+        };
+        setEquipos(datosPrueba[tipo] || []);
+      } finally {
+        setLoading(false);
+      }
+    };
+
     cargarEquipos();
-  }, [tipo]);
-
-  const cargarEquipos = async () => {
-    setLoading(true);
-    try {
-      // === BACKEND REAL (cuando esté listo) ===
-      // const res = await api.get(`/equipos?tipo=${tipo}&disponibles=true`);
-      // setEquipos(res.data);
-
-      // === MODO PRUEBA ===
-      const datosPrueba = {
-        volquete: [
-          { codigo: "EOV-140", disponible: true },
-          { codigo: "EOV-141", disponible: true },
-          { codigo: "EOV-142", disponible: true },
-          { codigo: "EOV-143", disponible: true },
-          { codigo: "EOV-144", disponible: true },
-          { codigo: "EOV-145", disponible: true },
-          { codigo: "EOV-146", disponible: true },
-          { codigo: "EOV-147", disponible: true },
-          { codigo: "EOV-148", disponible: true },
-        ],
-        excavadora: [
-          { codigo: "EEX-040", disponible: true },
-          { codigo: "EEX-041", disponible: true },
-          { codigo: "EEX-042", disponible: true },
-          { codigo: "EEX-043", disponible: true },
-        ],
-      };
-      setEquipos(datosPrueba[tipo] || []);
-    } finally {
-      setLoading(false);
-    }
-  };
+  }, [tipo]); // Ahora solo depende de 'tipo'
 
   const seleccionarEquipo = (codigo) => {
     // Alterna la selección (click de nuevo deselecciona)
@@ -134,21 +138,21 @@ export default function Equipos() {
       <header className="equipos-header">
 
         <div className="equipos-user-left">
-          <div className="equipos-user-avatar">
+          <div className="equipos-user-avatar" aria-hidden="true">
             {operador.nombre ? operador.nombre.charAt(0).toUpperCase() : "O"}
           </div>
           <div className="equipos-user-info">
             <span className="equipos-user-label">OPERADOR</span>
             <strong>{operador.nombre || "Operador"}</strong>
             <span className="equipos-user-shift">
-              <span className="status-dot"></span>
+              <span className="status-dot" aria-hidden="true"></span>
               Turno {operador.turno || "—"}
             </span>
           </div>
         </div>
 
         <div className="equipos-brand">
-          <div className="equipos-brand-icon">
+          <div className="equipos-brand-icon" aria-hidden="true">
             <svg viewBox="0 0 64 52" fill="none">
               <path d="M4 46L24 8L31 17L15 46H4Z" fill="#F59E0B" />
               <path d="M25 46L43 15L60 46H48L42 34L35 46H25Z" fill="#F97316" />
@@ -174,7 +178,7 @@ export default function Equipos() {
         <div className="equipos-heading">
     
           <h2>
-        <span className="equipos-icono-tipo">
+        <span className="equipos-icono-tipo" aria-hidden="true">
         {tipo === "excavadora" ? <IconoExcavadora /> : <IconoVolquete />}
           </span>
          {titulo} <span>disponibles</span>
@@ -188,19 +192,22 @@ export default function Equipos() {
         {loading ? (
           <p className="equipos-loading">Cargando equipos...</p>
         ) : (
-          <div className="equipos-grid">
+          <div className="equipos-grid" role="radiogroup" aria-label="Selecciona un equipo disponible">
             {equipos.map((eq) => (
               <button
                 key={eq.codigo}
+                role="radio"
+                aria-checked={seleccionado === eq.codigo}
                 className={`equipo-card ${
                   seleccionado === eq.codigo ? "is-selected" : ""
                 } ${!eq.disponible ? "is-disabled" : ""}`}
                 onClick={() => eq.disponible && seleccionarEquipo(eq.codigo)}
                 disabled={!eq.disponible}
+                aria-label={`Equipo ${eq.codigo} ${!eq.disponible ? '(no disponible)' : ''}`}
               >
                 <span className="equipo-card-code">{eq.codigo}</span>
                 {seleccionado === eq.codigo && (
-                  <span className="equipo-card-check">✓</span>
+                  <span className="equipo-card-check" aria-hidden="true">✓</span>
                 )}
               </button>
             ))}
@@ -218,12 +225,13 @@ export default function Equipos() {
       {/* PIE */}
       <footer className="equipos-footer">
 
-        <button className="equipos-back" onClick={volver}>
+        <button className="equipos-back" onClick={volver} aria-label="Volver a la selección de tipo de equipo">
           <svg viewBox="0 0 24 24" fill="none"
             stroke="currentColor"
             strokeWidth="2"
             strokeLinecap="round"
-            strokeLinejoin="round">
+            strokeLinejoin="round"
+            aria-hidden="true">
             <path d="M19 12H5" />
             <path d="M12 19l-7-7 7-7" />
           </svg>
@@ -240,7 +248,8 @@ export default function Equipos() {
             stroke="currentColor"
             strokeWidth="2"
             strokeLinecap="round"
-            strokeLinejoin="round">
+            strokeLinejoin="round"
+            aria-hidden="true">
             <path d="M5 12h14" />
             <path d="M12 5l7 7-7 7" />
           </svg>

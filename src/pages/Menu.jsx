@@ -3,13 +3,12 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import MainLayout from "../layouts/MainLayout";
 import HomeView from "../modulos/home/HomeView";
 import DashboardView from "../modulos/dashboard/DashboardView";
-import OperacionesView from "../modulos/operaciones/OperacionesView";
 import MapasView from "../modulos/mapas/MapasView";
 import OperadoresView from "../modulos/operadores/OperadoresView";
 import EquiposView from "../modulos/equipos/EquiposView";
-import MantenimientoView from "../modulos/mantenimiento/MantenimientoView";
 import ReportesView from "../modulos/reportes/ReportesView";
-import MiCuentaView from "../modulos/cuenta/MiCuentaView";
+import CatalogosView from "../modulos/catalogos/CatalogosView";
+import MantenimientoView from "../modulos/mantenimiento/MantenimientoView";
 import "../styles/Menu.css";
 
 export default function Menu() {
@@ -19,12 +18,15 @@ export default function Menu() {
   // Tab activo desde URL si existe o default 'home'
   const tabFromUrl = searchParams.get("tab") || "home";
   const [activeTab, setActiveTab] = useState(tabFromUrl);
-  const [subOption, setSubOption] = useState(searchParams.get("sub") || null);
+  
+  // ✅ CORRECCIÓN APLICADA AQUÍ: Función de inicialización perezosa
+  const [subOption, setSubOption] = useState(() => searchParams.get("sub") || null);
+  
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   // Datos del operador
-  const [operador, setOperador] = useState(() => {
+  const [operador] = useState(() => {
     try {
       const stored = localStorage.getItem("operador");
       if (stored) return JSON.parse(stored);
@@ -36,8 +38,6 @@ export default function Menu() {
       rol: "Administrador",
       turno: "Día",
       nin: "70528452",
-      correo: "j.guzman@mina-dispatch.pe",
-      telefono: "+51 987 654 321",
     };
   });
 
@@ -118,13 +118,12 @@ export default function Menu() {
         <DashboardView onNavigate={handleNavigate} />
       )}
 
-      {activeTab === "operaciones" && (
-        <OperacionesView
-          initialSubOption={subOption || "ciclo"}
-          onCycleCompleted={() => {
-            // Notificación opcional o actualización de contadores
-          }}
-        />
+      {activeTab === "mantenimiento" && (
+        <MantenimientoView />
+      )}
+
+      {activeTab === "catalogos" && (
+        <CatalogosView initialCategory={subOption || "origenes"} />
       )}
 
       {activeTab === "mapas" && <MapasView />}
@@ -134,20 +133,14 @@ export default function Menu() {
       {activeTab === "equipos" && (
         <EquiposView
           filterType={subOption || "todos"}
+          onSelectEquipo={(_codigo) => {
+            // Actualiza equipo activo
+          }}
         />
       )}
-
-      {activeTab === "mantenimiento" && <MantenimientoView />}
 
       {activeTab === "reportes" && (
         <ReportesView initialCategory={subOption || "todos"} />
-      )}
-
-      {activeTab === "cuenta" && (
-        <MiCuentaView
-          operador={operador}
-          onUpdateOperador={setOperador}
-        />
       )}
     </MainLayout>
   );

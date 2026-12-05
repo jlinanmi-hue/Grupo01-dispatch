@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 
 export default function ModalCorrectivo({
   isOpen,
@@ -20,6 +20,19 @@ export default function ModalCorrectivo({
   });
 
   const [errores, setErrores] = useState({});
+  const dialogRef = useRef(null); // ✅ REF PARA EL MODAL NATIVO
+
+  // ✅ EFECTO PARA ABRIR/CERRAR EL DIALOG
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (isOpen) {
+      dialog.showModal();
+    } else {
+      dialog.close();
+    }
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -77,7 +90,13 @@ export default function ModalCorrectivo({
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <dialog
+      ref={dialogRef}
+      className="modal-backdrop-dialog"
+      onClose={onClose}
+      onCancel={onClose} // ✅ SE CIERRA AL HACER CLIC FUERA O PRESIONAR ESC
+      aria-labelledby="modal-title-correctivo"
+    >
       <div
         className="modal-card-detail modal-correctivo-enhanced"
         onClick={(e) => e.stopPropagation()}
@@ -85,7 +104,7 @@ export default function ModalCorrectivo({
         {/* CABECERA CON ESTILO DE ALERTA CORRECTIVA */}
         <div className="modal-header-row">
           <div className="modal-title-with-icon">
-            <div className="modal-header-icon-box corrective-box">
+            <div className="modal-header-icon-box corrective-box" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                 <line x1="12" y1="9" x2="12" y2="13" />
@@ -93,7 +112,7 @@ export default function ModalCorrectivo({
               </svg>
             </div>
             <div>
-              <h3>Reportar Mantenimiento Correctivo</h3>
+              <h3 id="modal-title-correctivo">Reportar Mantenimiento Correctivo</h3>
               <p className="modal-subtext">
                 Registro inmediato de incidentes, fallas mecánicas y auxilio de emergencia en mina
               </p>
@@ -103,15 +122,15 @@ export default function ModalCorrectivo({
             type="button"
             className="btn-modal-close"
             onClick={onClose}
-            aria-label="Cerrar modal"
+            aria-label="Cerrar ventana de reporte correctivo"
           >
             ✕
           </button>
         </div>
 
         {/* ALERTA DE INCIDENTE EN VIVO */}
-        <div className="alert-notice-box corrective-notice">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <div className="alert-notice-box corrective-notice" role="alert">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
           </svg>
           <span>
@@ -125,16 +144,17 @@ export default function ModalCorrectivo({
           {/* SECCIÓN 1: EQUIPO Y COMPONENTE AFECTADO */}
           <div className="modal-form-section">
             <div className="modal-section-header">
-              <span className="section-step-num alert-step">1</span>
+              <span className="section-step-num alert-step" aria-hidden="true">1</span>
               <h4>Equipo Afectado y Falla Técnica</h4>
             </div>
 
             <div className="modal-form-grid">
               <div className="form-group-item">
-                <label>
+                <label htmlFor="corr-equipoCodigo">
                   Equipo Afectado <span className="req">*</span>
                 </label>
                 <select
+                  id="corr-equipoCodigo"
                   name="equipoCodigo"
                   value={formData.equipoCodigo}
                   onChange={handleChange}
@@ -155,10 +175,11 @@ export default function ModalCorrectivo({
               </div>
 
               <div className="form-group-item">
-                <label>
+                <label htmlFor="corr-componenteAfectado">
                   Sistema / Componente con Falla <span className="req">*</span>
                 </label>
                 <select
+                  id="corr-componenteAfectado"
                   name="componenteAfectado"
                   value={formData.componenteAfectado}
                   onChange={handleChange}
@@ -180,16 +201,17 @@ export default function ModalCorrectivo({
           {/* SECCIÓN 2: OCURRENCIA Y UBICACIÓN */}
           <div className="modal-form-section">
             <div className="modal-section-header">
-              <span className="section-step-num alert-step">2</span>
+              <span className="section-step-num alert-step" aria-hidden="true">2</span>
               <h4>Lugar, Momento y Nivel de Urgencia</h4>
             </div>
 
             <div className="modal-form-grid">
               <div className="form-group-item">
-                <label>
+                <label htmlFor="corr-fechaIncidente">
                   Fecha del Incidente <span className="req">*</span>
                 </label>
                 <input
+                  id="corr-fechaIncidente"
                   type="date"
                   name="fechaIncidente"
                   value={formData.fechaIncidente}
@@ -198,10 +220,11 @@ export default function ModalCorrectivo({
               </div>
 
               <div className="form-group-item">
-                <label>
+                <label htmlFor="corr-horaIncidente">
                   Hora del Incidente <span className="req">*</span>
                 </label>
                 <input
+                  id="corr-horaIncidente"
                   type="time"
                   name="horaIncidente"
                   value={formData.horaIncidente}
@@ -210,10 +233,11 @@ export default function ModalCorrectivo({
               </div>
 
               <div className="form-group-item">
-                <label>
+                <label htmlFor="corr-severidad">
                   Nivel de Severidad <span className="req">*</span>
                 </label>
                 <select
+                  id="corr-severidad"
                   name="severidad"
                   value={formData.severidad}
                   onChange={handleChange}
@@ -235,8 +259,9 @@ export default function ModalCorrectivo({
               </div>
 
               <div className="form-group-item">
-                <label>Tiempo Estimado de Reparación</label>
+                <label htmlFor="corr-tiempoEstimado">Tiempo Estimado de Reparación</label>
                 <input
+                  id="corr-tiempoEstimado"
                   type="text"
                   name="tiempoEstimado"
                   value={formData.tiempoEstimado}
@@ -246,19 +271,22 @@ export default function ModalCorrectivo({
               </div>
 
               <div className="form-group-item full-width">
-                <label>
+                <label htmlFor="corr-ubicacionFalla">
                   Ubicación Exacta en Mina <span className="req">*</span>
                 </label>
                 <input
+                  id="corr-ubicacionFalla"
                   type="text"
                   name="ubicacionFalla"
                   placeholder="Ej. Rampa Principal Km 3.2, Frente Carguío B, Botadero 1..."
                   value={formData.ubicacionFalla}
                   onChange={handleChange}
                   className={errores.ubicacionFalla ? "input-error" : ""}
+                  aria-invalid={!!errores.ubicacionFalla}
+                  aria-describedby={errores.ubicacionFalla ? "err-corr-ubicacion" : undefined}
                 />
                 {errores.ubicacionFalla && (
-                  <span className="err-msg">{errores.ubicacionFalla}</span>
+                  <span id="err-corr-ubicacion" className="err-msg" role="alert">{errores.ubicacionFalla}</span>
                 )}
               </div>
             </div>
@@ -267,14 +295,15 @@ export default function ModalCorrectivo({
           {/* SECCIÓN 3: AUXILIO MECÁNICO */}
           <div className="modal-form-section">
             <div className="modal-section-header">
-              <span className="section-step-num alert-step">3</span>
+              <span className="section-step-num alert-step" aria-hidden="true">3</span>
               <h4>Despacho de Auxilio Mecánico</h4>
             </div>
 
             <div className="modal-form-grid">
               <div className="form-group-item full-width">
-                <label>Cuadrilla / Mecánico de Auxilio en Mina</label>
+                <label htmlFor="corr-cuadrillaAuxilio">Cuadrilla / Mecánico de Auxilio en Mina</label>
                 <input
+                  id="corr-cuadrillaAuxilio"
                   type="text"
                   name="cuadrillaAuxilio"
                   value={formData.cuadrillaAuxilio}
@@ -290,31 +319,35 @@ export default function ModalCorrectivo({
           {/* SECCIÓN 4: DESCRIPCIÓN Y MEDIDAS DE SEGURIDAD */}
           <div className="modal-form-section">
             <div className="modal-section-header">
-              <span className="section-step-num alert-step">4</span>
+              <span className="section-step-num alert-step" aria-hidden="true">4</span>
               <h4>Descripción Técnica y Protocolo de Seguridad</h4>
             </div>
 
             <div className="modal-form-grid">
               <div className="form-group-item full-width">
-                <label>
+                <label htmlFor="corr-descripcionFalla">
                   Descripción del Incidente / Falla <span className="req">*</span>
                 </label>
                 <textarea
+                  id="corr-descripcionFalla"
                   name="descripcionFalla"
                   rows={3}
                   value={formData.descripcionFalla}
                   onChange={handleChange}
                   className={`textarea-field ${errores.descripcionFalla ? "input-error" : ""}`}
                   placeholder="Detalla lo que ocurrió (ej. se bajó la llanta posterior, corte de roca en ruta, fuga de fluido hidráulico...)"
+                  aria-invalid={!!errores.descripcionFalla}
+                  aria-describedby={errores.descripcionFalla ? "err-corr-descripcion" : undefined}
                 />
                 {errores.descripcionFalla && (
-                  <span className="err-msg">{errores.descripcionFalla}</span>
+                  <span id="err-corr-descripcion" className="err-msg" role="alert">{errores.descripcionFalla}</span>
                 )}
               </div>
 
               <div className="form-group-item full-width">
-                <label>Acción Inmediata de Seguridad Tomada</label>
+                <label htmlFor="corr-accionInmediata">Acción Inmediata de Seguridad Tomada</label>
                 <textarea
+                  id="corr-accionInmediata"
                   name="accionInmediata"
                   rows={2}
                   value={formData.accionInmediata}
@@ -336,7 +369,7 @@ export default function ModalCorrectivo({
               Cancelar
             </button>
             <button type="submit" className="btn-modal-submit btn-submit-corrective">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
                 <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                 <line x1="12" y1="9" x2="12" y2="13" />
                 <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -346,6 +379,6 @@ export default function ModalCorrectivo({
           </div>
         </form>
       </div>
-    </div>
+    </dialog>
   );
 }

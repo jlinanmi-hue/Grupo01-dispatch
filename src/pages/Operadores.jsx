@@ -5,6 +5,7 @@ import api from "../services/api";
 export default function Operadores() {
   const [operadores, setOperadores] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -12,11 +13,14 @@ export default function Operadores() {
   }, []);
 
   const cargarOperadores = async () => {
+    setLoading(true);
+    setError(false);
     try {
       const res = await api.get("/operadores");
       setOperadores(res.data);
     } catch (err) {
       console.error("Error:", err);
+      setError(true);
       // Datos de prueba
       setOperadores([
         { nin: "12345678", nombre: "Néstor Arroyo", turno: "Día", tipo: "Volquete" },
@@ -31,16 +35,25 @@ export default function Operadores() {
     <div style={styles.container}>
       <h2 style={styles.titulo}>OPERADORES</h2>
 
+      {error && (
+        <p style={styles.errorMsg} role="alert">
+          No se pudo conectar al servidor. Mostrando datos de prueba locales.
+        </p>
+      )}
+
       {loading ? (
-        <p>Cargando operadores...</p>
+        <p style={styles.loadingMsg}>Cargando operadores...</p>
       ) : (
         <table style={styles.tabla}>
+          <caption style={styles.srOnly}>
+            Lista de operadores con su NIN, nombre, turno y tipo de equipo
+          </caption>
           <thead>
             <tr>
-              <th style={styles.th}>NIN</th>
-              <th style={styles.th}>Nombre</th>
-              <th style={styles.th}>Turno</th>
-              <th style={styles.th}>Tipo</th>
+              <th scope="col" style={styles.th}>NIN</th>
+              <th scope="col" style={styles.th}>Nombre</th>
+              <th scope="col" style={styles.th}>Turno</th>
+              <th scope="col" style={styles.th}>Tipo</th>
             </tr>
           </thead>
           <tbody>
@@ -52,6 +65,13 @@ export default function Operadores() {
                 <td style={styles.td}>{op.tipo}</td>
               </tr>
             ))}
+            {operadores.length === 0 && (
+              <tr>
+                <td colSpan={4} style={{ textAlign: "center", padding: "20px", color: "#666" }}>
+                  No hay operadores registrados.
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       )}
@@ -78,5 +98,19 @@ const styles = {
     border: "none",
     borderRadius: "4px",
     cursor: "pointer",
+  },
+  // Estilos nuevos para accesibilidad y feedback
+  errorMsg: { color: "#b91c1c", backgroundColor: "#fef2f2", padding: "10px", borderRadius: "4px", fontSize: "13px", textAlign: "center" },
+  loadingMsg: { textAlign: "center", padding: "20px", color: "#666" },
+  srOnly: {
+    position: "absolute",
+    width: "1px",
+    height: "1px",
+    padding: 0,
+    margin: "-1px",
+    overflow: "hidden",
+    clip: "rect(0, 0, 0, 0)",
+    whiteSpace: "nowrap",
+    border: 0,
   },
 };

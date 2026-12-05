@@ -1,59 +1,105 @@
-import { useState } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 
 export default function DashboardView({ onNavigate }) {
   const [periodoSeleccionado, setPeriodoSeleccionado] = useState("semana");
-  const [filtroPeriodoVersus, setFiltroPeriodoVersus] = useState("mes");
   const [hoveredBar, setHoveredBar] = useState(null);
   const [hoveredSlice, setHoveredSlice] = useState(null);
 
-  // Cargar órdenes para estadísticas en tiempo real
-  const [ordenes] = useState(() => {
-    try {
-      const stored = localStorage.getItem("ordenes_mantenimiento_dispatch");
-      if (stored) return JSON.parse(stored);
-    } catch {
-      // fallback
-    }
-    return [
-      { id: "OT-PREV-101", tipo: "preventivo", estado: "En Taller" },
-      { id: "OT-PREV-102", tipo: "preventivo", estado: "Programado" },
-      { id: "OT-PREV-103", tipo: "preventivo", estado: "Programado" },
-      { id: "OT-PREV-104", tipo: "preventivo", estado: "Completado" },
-      { id: "OT-PREV-105", tipo: "preventivo", estado: "Completado" },
-      { id: "OT-PREV-106", tipo: "preventivo", estado: "Programado" },
-      { id: "OT-CORR-141", tipo: "correctivo", estado: "En Reparación" },
-      { id: "OT-CORR-112", tipo: "correctivo", estado: "En Taller" },
-      { id: "OT-CORR-091", tipo: "correctivo", estado: "Completado" },
-    ];
-  });
+  // ===== RELOJ EN VIVO =====
+  const [horaActual, setHoraActual] = useState(new Date());
+  const [ultimaSync, setUltimaSync] = useState(new Date());
 
-  const totalPreventivos = ordenes.filter((o) => o.tipo === "preventivo").length;
-  const totalCorrectivos = ordenes.filter((o) => o.tipo === "correctivo").length;
-  const totalOrdenes = ordenes.length || 1;
-  const porcentajePreventivo = Math.round((totalPreventivos / totalOrdenes) * 100);
-  const porcentajeCorrectivo = Math.round((totalCorrectivos / totalOrdenes) * 100);
-  const equiposEnTaller = ordenes.filter((o) => o.estado === "En Taller" || o.estado === "En Reparación").length;
+  // ===== KPIs DINÁMICOS (simulan datos del móvil) =====
+  const [totalViajes, setTotalViajes] = useState(142);
+  const [volumen, setVolumen] = useState(850);
+  const [equiposActivos, setEquiposActivos] = useState(38);
+  
+  // ✅ CORRECCIÓN APLICADA: useRef en lugar de useState
+  const combustibleRef = useRef(1450); 
 
-  // Datos para Gráfico de Barras: Registros de Despacho por Día
-  const datosBarras = [
+  // ===== ALERTAS ACTIVAS (vienen del móvil) =====
+  const [alertas, setAlertas] = useState([
+    {
+      id: 1,
+      tipo: "mantenimiento_correctivo",
+      equipo: "ECV-142",
+      operador: "Alejandro Arroyo",
+      mensaje: "Correctivo: llanta pinchada en campo",
+      hora: "08:45",
+      hace: "Hace 5 min",
+      severidad: "alta",
+    },
+    {
+      id: 2,
+      tipo: "sin_combustible",
+      equipo: "EEX-043",
+      operador: "Bruno Arroyo",
+      mensaje: "Equipo sin combustible hace 30 min",
+      hora: "08:20",
+      hace: "Hace 30 min",
+      severidad: "alta",
+    },
+    {
+      id: 3,
+      tipo: "mantenimiento_preventivo",
+      equipo: "ECV-144",
+      operador: "Hector Casanova",
+      mensaje: "Preventivo programado: cambio de aceite 500h",
+      hora: "08:35",
+      hace: "Hace 15 min",
+      severidad: "media",
+    },
+    {
+      id: 4,
+      tipo: "sin_combustible",
+      equipo: "ECV-147",
+      operador: "Jhon Leturne",
+      mensaje: "Nivel bajo de combustible (10%)",
+      hora: "08:50",
+      hace: "Hace 2 min",
+      severidad: "media",
+    },
+  ]);
+
+  // Efecto: reloj actualiza cada segundo
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setHoraActual(new Date());
+    }, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Efecto: KPIs se actualizan cada 5 segundos
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setTotalViajes((v) => v + Math.floor(Math.random() * 2));
+      setVolumen((v) => v + Math.floor(Math.random() * 8));
+      
+      // ✅ CORRECCIÓN APLICADA: Actualizamos la referencia, no el estado
+      combustibleRef.current = combustibleRef.current + Math.floor(Math.random() * 4);
+      
+      setUltimaSync(new Date());
+    }, 5000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Optimización: Memorizamos los datos estáticos de los gráficos para que no se recalculen cada segundo por el reloj
+  const datosBarras = useMemo(() => [
     { dia: "Lun", registros: 118, volumen: "710 m³", esHoy: false },
     { dia: "Mar", registros: 125, volumen: "750 m³", esHoy: false },
-    { dia: "Mié", registros: 142, volumen: "850 m³", esHoy: true }, // Hoy
+    { dia: "Mié", registros: 142, volumen: "850 m³", esHoy: true },
     { dia: "Jue", registros: 135, volumen: "810 m³", esHoy: false },
     { dia: "Vie", registros: 154, volumen: "920 m³", esHoy: false },
     { dia: "Sáb", registros: 130, volumen: "780 m³", esHoy: false },
     { dia: "Dom", registros: 98, volumen: "590 m³", esHoy: false },
-  ];
+  ], []);
 
-  const maxRegistros = 160;
-
-  // Datos para Gráfico Pastel / Donut: Distribución de Material Transportado
-  const datosPastel = [
+  const datosPastel = useMemo(() => [
     {
       label: "02.23.23 - RELLENO MURO",
       porcentaje: 42,
       volumen: "357 m³",
-      color: "#2563EB", // Azul
+      color: "#2563EB",
       strokeDasharray: "42 58",
       strokeDashoffset: "25",
     },
@@ -61,7 +107,7 @@ export default function DashboardView({ onNavigate }) {
       label: "02.01.09 - INADECUADO",
       porcentaje: 31,
       volumen: "263 m³",
-      color: "#F97316", // Naranja
+      color: "#F97316",
       strokeDasharray: "31 69",
       strokeDashoffset: "-17",
     },
@@ -69,7 +115,7 @@ export default function DashboardView({ onNavigate }) {
       label: "02.02.01 - RELLENO PLAT.",
       porcentaje: 18,
       volumen: "153 m³",
-      color: "#F59E0B", // Ámbar
+      color: "#F59E0B",
       strokeDasharray: "18 82",
       strokeDashoffset: "-48",
     },
@@ -77,29 +123,53 @@ export default function DashboardView({ onNavigate }) {
       label: "02.23.03 - INCOMPETENTE",
       porcentaje: 9,
       volumen: "77 m³",
-      color: "#10B981", // Verde
+      color: "#10B981",
       strokeDasharray: "9 91",
       strokeDashoffset: "-66",
     },
-  ];
+  ], []);
+
+  const maxRegistros = 160;
 
   return (
     <div className="dashboard-view-container">
       {/* CABECERA */}
       <div className="view-header">
         <div>
-          <h2 className="view-title">Dashboard Operativo y Estadísticas Generales</h2>
+          {/* BADGE EN VIVO */}
+          <div className="dashboard-live-badge" role="status" aria-live="polite">
+            <span className="live-pulse"></span>
+            <span>EN VIVO</span>
+            <span className="live-time">
+              {horaActual.toLocaleTimeString("es-PE", {
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+              })}
+            </span>
+          </div>
+
+          <h2 className="view-title">Dashboard Operativo y Estadísticas</h2>
           <p className="view-subtitle">
-            Monitoreo en tiempo real de despacho, frentes activos y confiabilidad de flota
+            Monitoreo en tiempo real de registros diarios, concurrencia y distribución de carga
+          </p>
+          <p className="dashboard-sync-info">
+            Última sincronización:{" "}
+            {ultimaSync.toLocaleTimeString("es-PE", {
+              hour: "2-digit",
+              minute: "2-digit",
+              second: "2-digit",
+            })}
           </p>
         </div>
 
         {/* SELECTOR DE PERÍODO */}
-        <div className="dashboard-periodo-pills">
+        <div className="dashboard-periodo-pills" role="group" aria-label="Seleccionar período de tiempo">
           <button
             type="button"
             className={`period-btn ${periodoSeleccionado === "hoy" ? "active" : ""}`}
             onClick={() => setPeriodoSeleccionado("hoy")}
+            aria-pressed={periodoSeleccionado === "hoy"}
           >
             Hoy
           </button>
@@ -107,6 +177,7 @@ export default function DashboardView({ onNavigate }) {
             type="button"
             className={`period-btn ${periodoSeleccionado === "semana" ? "active" : ""}`}
             onClick={() => setPeriodoSeleccionado("semana")}
+            aria-pressed={periodoSeleccionado === "semana"}
           >
             Esta Semana
           </button>
@@ -114,17 +185,73 @@ export default function DashboardView({ onNavigate }) {
             type="button"
             className={`period-btn ${periodoSeleccionado === "mes" ? "active" : ""}`}
             onClick={() => setPeriodoSeleccionado("mes")}
+            aria-pressed={periodoSeleccionado === "mes"}
           >
             Mensual
           </button>
         </div>
       </div>
 
+      {/* ============ PANEL DE ALERTAS ACTIVAS ============ */}
+      {alertas.length > 0 && (
+        <section className="alertas-section">
+          <div className="alertas-header">
+            <h3>
+              <span className="alertas-icon-pulse"></span>
+              Alertas Activas
+              <span className="alertas-count">{alertas.length}</span>
+            </h3>
+            <span className="alertas-subtitle">
+              Recibidas del móvil en tiempo real
+            </span>
+          </div>
+
+          <div className="alertas-grid">
+            {alertas.map((alerta) => (
+              <div
+                key={alerta.id}
+                className={`alerta-card ${alerta.severidad}`}
+              >
+                <div className="alerta-header-row">
+                  <span className={`alerta-tipo-badge ${alerta.tipo}`}>
+                    {alerta.tipo === "mantenimiento_preventivo" && "🔧 Preventivo"}
+                    {alerta.tipo === "mantenimiento_correctivo" && "⚠️ Correctivo"}
+                    {alerta.tipo === "sin_combustible" && "⛽ Sin Combustible"}
+                  </span>
+                  <span className="alerta-hora">{alerta.hace}</span>
+                </div>
+
+                <div className="alerta-body">
+                  <div className="alerta-equipo-row">
+                    <strong className="alerta-equipo">{alerta.equipo}</strong>
+                    <span className="alerta-hora-exacta">{alerta.hora}</span>
+                  </div>
+                  <span className="alerta-operador">👤 {alerta.operador}</span>
+                  <p className="alerta-mensaje">{alerta.mensaje}</p>
+                </div>
+
+                <button
+                  className="alerta-btn-ver"
+                  onClick={() => {
+                    alert(
+                      `📋 Abriendo detalle de alerta:\n\nEquipo: ${alerta.equipo}\nOperador: ${alerta.operador}\n${alerta.mensaje}`
+                    );
+                  }}
+                  aria-label={`Ver detalle de alerta para el equipo ${alerta.equipo}`}
+                >
+                  Ver detalle →
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* FILA DE INDICADORES CLAVE (KPIS) */}
       <div className="dashboard-metrics-grid">
-        {/* 1.1 CONTEO IMPORTANTE: USUARIOS CONECTADOS DIARIOS */}
+        {/* 1.1 USUARIOS CONECTADOS DIARIOS */}
         <div className="dash-card featured-user-card">
-          <div className="dash-card-icon blue">
+          <div className="dash-card-icon blue" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
               <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
               <circle cx="9" cy="7" r="4" />
@@ -137,7 +264,7 @@ export default function DashboardView({ onNavigate }) {
               <span className="live-dot-pulse"></span>
               <span className="card-lbl">1.1 Usuarios Conectados Diarios</span>
             </div>
-            <strong className="card-num big-accent">38 Usuarios</strong>
+            <strong className="card-num big-accent">{equiposActivos} Usuarios</strong>
             <div className="users-breakdown-chips">
               <span className="chip-turno dia">
                 ☀️ Turno Día: <strong>26</strong>
@@ -154,7 +281,7 @@ export default function DashboardView({ onNavigate }) {
 
         {/* TOTAL DE REGISTROS POR DÍA */}
         <div className="dash-card">
-          <div className="dash-card-icon orange">
+          <div className="dash-card-icon orange" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
               <rect x="3" y="3" width="18" height="18" rx="2" />
               <path d="M3 9h18" />
@@ -163,7 +290,7 @@ export default function DashboardView({ onNavigate }) {
           </div>
           <div className="dash-card-info">
             <span className="card-lbl">Total Registros por Día</span>
-            <strong className="card-num">142 Registros</strong>
+            <strong className="card-num">{totalViajes} Registros</strong>
             <span className="card-trend positive">↑ +18% vs. promedio diario</span>
             <span className="card-subdetail">94 Acarreo · 28 Carguío · 20 Servicios</span>
           </div>
@@ -171,22 +298,24 @@ export default function DashboardView({ onNavigate }) {
 
         {/* PRODUCCIÓN TOTAL */}
         <div className="dash-card">
-          <div className="dash-card-icon green">
+          <div className="dash-card-icon green" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
               <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
             </svg>
           </div>
           <div className="dash-card-info">
             <span className="card-lbl">Producción Volumétrica</span>
-            <strong className="card-num">850 m³</strong>
-            <span className="card-trend positive">48 Viajes despachados</span>
+            <strong className="card-num">{volumen.toLocaleString()} m³</strong>
+            <span className="card-trend positive">
+              {Math.floor(totalViajes / 3)} Viajes despachados
+            </span>
             <span className="card-subdetail">Meta turno: 800 m³ (Cumplido 106%)</span>
           </div>
         </div>
 
         {/* TIEMPO MEDIO DE CICLO */}
         <div className="dash-card">
-          <div className="dash-card-icon amber">
+          <div className="dash-card-icon amber" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
               <circle cx="12" cy="12" r="10" />
               <polyline points="12 6 12 12 16 14" />
@@ -201,11 +330,9 @@ export default function DashboardView({ onNavigate }) {
         </div>
       </div>
 
-      {/* FILA DE GRÁFICOS: GRÁFICO DE BARRAS & GRÁFICO PASTEL */}
+      {/* FILA DE GRÁFICOS */}
       <div className="dashboard-charts-row">
-        {/* ========================================================
-            1. GRÁFICO DE BARRAS: TOTAL DE REGISTROS POR DÍA
-        ======================================================== */}
+        {/* GRÁFICO DE BARRAS */}
         <div className="dash-chart-card">
           <div className="chart-header">
             <div>
@@ -215,8 +342,8 @@ export default function DashboardView({ onNavigate }) {
               </p>
             </div>
             <div className="chart-legend-box">
-              <span className="legend-indicator hoy"></span> Hoy (Miércoles)
-              <span className="legend-indicator normal"></span> Días Anteriores
+              <span className="legend-indicator hoy" aria-hidden="true"></span> Hoy (Miércoles)
+              <span className="legend-indicator normal" aria-hidden="true"></span> Días Anteriores
             </div>
           </div>
 
@@ -232,15 +359,18 @@ export default function DashboardView({ onNavigate }) {
                     className="bar-column-item"
                     onMouseEnter={() => setHoveredBar(idx)}
                     onMouseLeave={() => setHoveredBar(null)}
+                    // Accesibilidad para gráficos
+                    role="img"
+                    aria-label={`${item.dia}: ${item.registros} registros, ${item.volumen}`}
                   >
                     {isHovered && (
-                      <div className="bar-tooltip">
+                      <div className="bar-tooltip" aria-hidden="true">
                         <strong>{item.registros} registros</strong>
                         <span>{item.volumen}</span>
                       </div>
                     )}
 
-                    <div className="bar-track-wrapper">
+                    <div className="bar-track-wrapper" aria-hidden="true">
                       <div
                         className={`bar-pillar ${item.esHoy ? "highlight-today" : ""}`}
                         style={{ height: `${heightPercent}%` }}
@@ -249,7 +379,7 @@ export default function DashboardView({ onNavigate }) {
                       </div>
                     </div>
 
-                    <span className={`bar-day-label ${item.esHoy ? "today-label" : ""}`}>
+                    <span className={`bar-day-label ${item.esHoy ? "today-label" : ""}`} aria-hidden="true">
                       {item.dia}
                     </span>
                   </div>
@@ -270,9 +400,7 @@ export default function DashboardView({ onNavigate }) {
           </div>
         </div>
 
-        {/* ========================================================
-            2. GRÁFICO PASTEL / DONUT: DISTRIBUCIÓN DE MATERIAL
-        ======================================================== */}
+        {/* GRÁFICO PASTEL / DONUT */}
         <div className="dash-chart-card">
           <div className="chart-header">
             <div>
@@ -285,7 +413,7 @@ export default function DashboardView({ onNavigate }) {
 
           <div className="donut-chart-wrapper">
             <div className="donut-svg-box">
-              <svg viewBox="0 0 42 42" className="donut-svg">
+              <svg viewBox="0 0 42 42" className="donut-svg" role="img" aria-label="Gráfico de distribución de material">
                 <circle
                   cx="21"
                   cy="21"
@@ -353,7 +481,7 @@ export default function DashboardView({ onNavigate }) {
               </svg>
 
               <div className="donut-center-info">
-                <strong>850 m³</strong>
+                <strong>{volumen.toLocaleString()} m³</strong>
                 <span>Total Hoy</span>
               </div>
             </div>
@@ -379,160 +507,6 @@ export default function DashboardView({ onNavigate }) {
                   </div>
                 </div>
               ))}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ========================================================
-          SECCIÓN DE ESTADÍSTICAS DE FLOTA & CONTROL DE MANTENIMIENTO
-          (Las estadísticas solicitadas van en Dashboard)
-      ======================================================== */}
-      <div className="dashboard-maintenance-section" style={{ marginTop: "32px" }}>
-        <div className="section-title-bar-mantenimiento" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", flexWrap: "wrap", gap: "12px" }}>
-          <div>
-            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-              <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 800, color: "#0F172A" }}>
-                Estadísticas de Flota y Control de Mantenimiento
-              </h3>
-              <span className="badge-live-alert">⚠️ Telemetría de Flota</span>
-            </div>
-            <p style={{ margin: "4px 0 0", fontSize: "12.5px", color: "#64748B" }}>
-              Disponibilidad mecánica, órdenes activas por horómetro y balance técnico de confiabilidad
-            </p>
-          </div>
-
-          <button
-            type="button"
-            className="btn-view-module-link"
-            onClick={() => onNavigate("mantenimiento")}
-            style={{ display: "inline-flex", alignItems: "center", gap: "8px", background: "#EFF6FF", border: "1.5px solid #BFDBFE", color: "#1A3BBD", padding: "8px 16px", borderRadius: "10px", fontWeight: 700, fontSize: "13px", cursor: "pointer" }}
-          >
-            <span>Ver Tabla de Mantenimiento</span>
-            <span>→</span>
-          </button>
-        </div>
-
-        {/* 1. LAS 5 CARDS KPI SOLICITADAS POR EL USUARIO */}
-        <div className="mantenimiento-kpi-grid" style={{ marginBottom: "20px" }}>
-          <div className="mant-kpi-card">
-            <div className="mant-kpi-header">
-              <span className="mant-kpi-lbl">Total Órdenes</span>
-              <span className="mant-kpi-icon blue">📋</span>
-            </div>
-            <div className="mant-kpi-value">{ordenes.length}</div>
-            <span className="mant-kpi-desc">Gestión integral de flota</span>
-          </div>
-
-          <div className="mant-kpi-card highlight-preventive">
-            <div className="mant-kpi-header">
-              <span className="mant-kpi-lbl">Preventivos Programados</span>
-              <span className="mant-kpi-badge ok">{porcentajePreventivo}% del total</span>
-            </div>
-            <div className="mant-kpi-value text-blue">{totalPreventivos}</div>
-            <span className="mant-kpi-desc">Planificación proactiva por horómetro</span>
-          </div>
-
-          <div className="mant-kpi-card highlight-corrective">
-            <div className="mant-kpi-header">
-              <span className="mant-kpi-lbl">Incidentes Correctivos</span>
-              <span className="mant-kpi-badge warning">{porcentajeCorrectivo}% del total</span>
-            </div>
-            <div className="mant-kpi-value text-orange">{totalCorrectivos}</div>
-            <span className="mant-kpi-desc">Fallas no programadas reportadas</span>
-          </div>
-
-          <div className="mant-kpi-card">
-            <div className="mant-kpi-header">
-              <span className="mant-kpi-lbl">Equipos en Taller</span>
-              <span className="mant-kpi-icon orange">🔧</span>
-            </div>
-            <div className="mant-kpi-value text-dark">{equiposEnTaller}</div>
-            <span className="mant-kpi-desc">Unidades con intervención activa</span>
-          </div>
-
-          <div className="mant-kpi-card">
-            <div className="mant-kpi-header">
-              <span className="mant-kpi-lbl">Disponibilidad Flota</span>
-              <span className="mant-kpi-badge ok">Optimo</span>
-            </div>
-            <div className="mant-kpi-value text-green">91.8%</div>
-            <span className="mant-kpi-desc">Disponibilidad mecánica activa</span>
-          </div>
-        </div>
-
-        {/* 2. EL BALANCE OPERATIVO: PREVENTIVO VS. CORRECTIVO */}
-        <div className="mantenimiento-versus-panel">
-          <div className="versus-header-row">
-            <div>
-              <h3 className="versus-title">
-                Balance Operativo: Preventivo vs. Correctivo
-              </h3>
-              <p className="versus-subtitle">
-                Comparativa de confiabilidad técnica de flota para el control de despacho
-              </p>
-            </div>
-
-            <div className="versus-period-selector">
-              <button
-                type="button"
-                className={`period-toggle-btn ${filtroPeriodoVersus === "mes" ? "active" : ""}`}
-                onClick={() => setFiltroPeriodoVersus("mes")}
-              >
-                Mes Actual
-              </button>
-              <button
-                type="button"
-                className={`period-toggle-btn ${filtroPeriodoVersus === "semana" ? "active" : ""}`}
-                onClick={() => setFiltroPeriodoVersus("semana")}
-              >
-                Esta Semana
-              </button>
-            </div>
-          </div>
-
-          <div className="versus-bar-container">
-            <div className="versus-stats-row">
-              <div className="versus-side preventive">
-                <span className="versus-badge-icon">📅 Preventivo</span>
-                <strong className="versus-count">{totalPreventivos} órdenes ({porcentajePreventivo}%)</strong>
-              </div>
-              <div className="versus-indicator-target">
-                <span>Meta Minera: &gt; 70% Preventivo</span>
-              </div>
-              <div className="versus-side corrective">
-                <strong className="versus-count">{totalCorrectivos} incidentes ({porcentajeCorrectivo}%)</strong>
-                <span className="versus-badge-icon">⚡ Correctivo</span>
-              </div>
-            </div>
-
-            <div className="versus-progress-track">
-              <div
-                className="versus-bar-fill preventive-fill"
-                style={{ width: `${porcentajePreventivo}%` }}
-                title={`Preventivo: ${porcentajePreventivo}%`}
-              >
-                {porcentajePreventivo > 15 && `${porcentajePreventivo}%`}
-              </div>
-              <div
-                className="versus-bar-fill corrective-fill"
-                style={{ width: `${porcentajeCorrectivo}%` }}
-                title={`Correctivo: ${porcentajeCorrectivo}%`}
-              >
-                {porcentajeCorrectivo > 15 && `${porcentajeCorrectivo}%`}
-              </div>
-            </div>
-
-            <div className="versus-footer-diagnosis">
-              <div className="diagnosis-pill">
-                <span className="diag-dot"></span>
-                <strong>Diagnóstico de Confiabilidad: </strong>
-                <span>
-                  {porcentajePreventivo >= 70
-                    ? "Flota bajo control preventivo eficiente. Baja tasa de paradas imprevistas en tajo."
-                    : "Alerta: Alto índice de correctivos. Se recomienda adelantar inspecciones periódicas de neumáticos y mangueras."}
-                </span>
-              </div>
             </div>
           </div>
         </div>
@@ -579,33 +553,20 @@ export default function DashboardView({ onNavigate }) {
           </div>
 
           <div className="quick-access-buttons-grid">
+            {/* BOTÓN MODIFICADO: AHORA ES CATÁLOGOS */}
             <button
               type="button"
               className="quick-card-btn blue"
-              onClick={() => onNavigate("operaciones", "ciclo")}
+              onClick={() => onNavigate("catalogos")}
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <polyline points="23 4 23 10 17 10" />
-                <polyline points="1 20 1 14 7 14" />
-                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                <path d="M2 17l10 5 10-5" />
+                <path d="M2 12l10 5 10-5" />
               </svg>
               <div>
-                <strong>Registrar Ciclo de Acarreo</strong>
-                <span>Mapeo Origen → Carga → Destino</span>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              className="quick-card-btn orange"
-              onClick={() => onNavigate("mantenimiento")}
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
-              </svg>
-              <div>
-                <strong>Gestión de Mantenimiento</strong>
-                <span>Tabla de OTs e incidentes en mina</span>
+                <strong>Gestión de Catálogos</strong>
+                <span>Configurar Orígenes y Fases</span>
               </div>
             </button>
 
@@ -614,7 +575,7 @@ export default function DashboardView({ onNavigate }) {
               className="quick-card-btn green"
               onClick={() => onNavigate("operadores")}
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
                 <circle cx="8.5" cy="7" r="4" />
                 <line x1="20" y1="8" x2="20" y2="14" />
@@ -631,7 +592,7 @@ export default function DashboardView({ onNavigate }) {
               className="quick-card-btn orange"
               onClick={() => onNavigate("reportes")}
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <rect x="3" y="3" width="18" height="18" rx="2" />
                 <path d="M3 9h18" />
                 <path d="M9 21V9" />

@@ -1,0 +1,653 @@
+/* =============================================================================
+   GESTIÓN DE CATÁLOGOS - ESTILOS INSPIRADOS EN LA INTERFAZ DE REFERENCIA
+   Colores: Azul Marino (#0B192C / #1A3BBD), Azul (#2563EB), Naranja (#F97316)
+   ============================================================================= */
+
+.catalogos-module-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 8px 4px 40px 4px;
+  animation: fadeIn 0.25s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* =============================================================================
+   1. HEADER Y BREADCRUMB
+   ============================================================================= */
+
+.catalogos-top-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.catalogos-breadcrumb {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1e293b;
+  letter-spacing: 0.2px;
+}
+
+.catalogos-title-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.catalogos-main-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.catalogos-title-icon-wrapper {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(37, 99, 235, 0.1);
+  color: #2563EB;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.catalogos-title-icon-wrapper svg {
+  width: 24px;
+  height: 24px;
+}
+
+.catalogos-title-texts h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  color: #0F172A;
+  letter-spacing: -0.5px;
+}
+
+.catalogos-title-texts p {
+  margin: 2px 0 0 0;
+  font-size: 13.5px;
+  color: #64748B;
+}
+
+.catalogos-refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  color: #334155;
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.catalogos-refresh-btn:hover {
+  background: #F8FAFC;
+  border-color: #94A3B8;
+  color: #0F172A;
+}
+
+.catalogos-refresh-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* =============================================================================
+   2. CATEGORY SELECTOR TABS (1. Orígenes, 2. Fases, 3. Materiales)
+   ============================================================================= */
+
+.catalogos-categories-nav {
+  display: flex;
+  gap: 12px;
+  background: #F1F5F9;
+  padding: 6px;
+  border-radius: 14px;
+  overflow-x: auto;
+  border: 1px solid #E2E8F0;
+}
+
+.category-tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.category-tab-btn:hover {
+  color: #0F172A;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.category-tab-btn.active {
+  background: #FFFFFF;
+  color: #1D4ED8;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.category-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 800;
+  background: #E2E8F0;
+  color: #334155;
+}
+
+.category-tab-btn.active .category-count-badge {
+  background: #DBEAFE;
+  color: #1E40AF;
+}
+
+/* =============================================================================
+   3. GRID PRINCIPAL (2 COLUMNAS: FORMULARIO IZQUIERDA + TABLA DERECHA)
+   ============================================================================= */
+
+.catalogos-grid-layout {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 1024px) {
+  .catalogos-grid-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =============================================================================
+   4. TARJETA DE FORMULARIO (COLUMNA IZQUIERDA)
+   ============================================================================= */
+
+.catalogo-form-card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.catalogo-form-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid #F1F5F9;
+  padding-bottom: 16px;
+}
+
+.form-icon-circle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #EFF6FF;
+  color: #2563EB;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.form-icon-circle svg {
+  width: 18px;
+  height: 18px;
+}
+
+.catalogo-form-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: #0F172A;
+}
+
+.catalogo-form-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.catalogo-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.catalogo-form-group label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.catalogo-form-group label .required {
+  color: #EF4444;
+  margin-left: 2px;
+}
+
+.catalogo-input,
+.catalogo-select {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid #CBD5E1;
+  font-family: inherit;
+  font-size: 13.5px;
+  color: #0F172A;
+  background-color: #FFFFFF;
+  outline: none;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.catalogo-input:focus,
+.catalogo-select:focus {
+  border-color: #2563EB;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.catalogo-input::placeholder {
+  color: #94A3B8;
+  font-size: 13px;
+}
+
+.catalogo-select {
+  cursor: pointer;
+  appearance: auto;
+}
+
+.catalogo-submit-btn {
+  background: #0B192C;
+  color: #FFFFFF;
+  border: none;
+  padding: 13px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  width: 100%;
+  margin-top: 6px;
+  box-shadow: 0 2px 6px rgba(11, 25, 44, 0.18);
+}
+
+.catalogo-submit-btn:hover {
+  background: #1E293B;
+  transform: translateY(-1px);
+}
+
+.catalogo-cancel-btn {
+  background: transparent;
+  color: #64748B;
+  border: 1px solid #CBD5E1;
+  padding: 10px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  width: 100%;
+  text-align: center;
+}
+
+.catalogo-cancel-btn:hover {
+  background: #F1F5F9;
+  color: #0F172A;
+}
+
+/* =============================================================================
+   5. TARJETA DE LISTADO / TABLA (COLUMNA DERECHA)
+   ============================================================================= */
+
+.catalogo-list-card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.catalogo-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.catalogo-list-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #0F172A;
+}
+
+.catalogo-list-title svg {
+  width: 20px;
+  height: 20px;
+  color: #2563EB;
+}
+
+.catalogo-search-box {
+  position: relative;
+  min-width: 260px;
+}
+
+.catalogo-search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94A3B8;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.catalogo-search-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.catalogo-search-input {
+  width: 100%;
+  padding: 9px 12px 9px 36px;
+  border-radius: 10px;
+  border: 1px solid #CBD5E1;
+  font-family: inherit;
+  font-size: 13px;
+  color: #0F172A;
+  outline: none;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.catalogo-search-input:focus {
+  border-color: #2563EB;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+/* FILTRO DE ESTADOS (Activos / Eliminados-Inactivos) */
+.catalogo-status-pills {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.status-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12.5px;
+  font-weight: 700;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: #F1F5F9;
+  color: #475569;
+}
+
+.status-pill-btn:hover {
+  background: #E2E8F0;
+  color: #1E293B;
+}
+
+.status-pill-btn.active {
+  background: #1D4ED8;
+  color: #FFFFFF;
+  border-color: #1D4ED8;
+}
+
+.pill-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 7px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.25);
+  color: #FFFFFF;
+}
+
+.status-pill-btn:not(.active) .pill-count {
+  background: #CBD5E1;
+  color: #334155;
+}
+
+/* TABLA DE REGISTROS */
+.catalogo-table-wrapper {
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid #F1F5F9;
+}
+
+.catalogo-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.catalogo-table th {
+  padding: 12px 16px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #64748B;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  background: #F8FAFC;
+  border-bottom: 1px solid #E2E8F0;
+  white-space: nowrap;
+}
+
+.catalogo-table td {
+  padding: 14px 16px;
+  font-size: 13.5px;
+  color: #1E293B;
+  border-bottom: 1px solid #F1F5F9;
+  vertical-align: middle;
+}
+
+.catalogo-table tbody tr:hover {
+  background: #F8FAFC;
+}
+
+.td-codigo {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-weight: 700;
+  color: #1D4ED8;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.td-codigo.fase-code {
+  color: #EA580C;
+  font-weight: 800;
+}
+
+.td-nombre {
+  font-weight: 700;
+  color: #0F172A;
+}
+
+.td-descripcion {
+  font-size: 12.5px;
+  color: #64748B;
+}
+
+/* BADGES DE ESTADO */
+.badge-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.badge-estado.activo {
+  background: rgba(22, 163, 74, 0.1);
+  color: #15803D;
+  border: 1px solid rgba(22, 163, 74, 0.25);
+}
+
+.badge-estado.inactivo {
+  background: rgba(100, 116, 139, 0.1);
+  color: #64748B;
+  border: 1px solid rgba(100, 116, 139, 0.25);
+}
+
+/* BOTONES DE ACCIÓN */
+.catalogo-actions-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.action-btn-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid #E2E8F0;
+  background: #FFFFFF;
+  color: #334155;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.action-btn-edit:hover {
+  background: #EFF6FF;
+  border-color: #BFDBFE;
+  color: #1D4ED8;
+}
+
+.action-btn-edit svg {
+  width: 14px;
+  height: 14px;
+}
+
+.action-btn-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid #E2E8F0;
+  background: #FFFFFF;
+  color: #64748B;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.action-btn-delete:hover {
+  background: #FEF2F2;
+  border-color: #FECACA;
+  color: #DC2626;
+}
+
+.action-btn-delete svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* FOOTER Y PAGINACIÓN */
+.catalogo-list-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+}
+
+.catalogo-showing-count {
+  font-size: 13px;
+  color: #64748B;
+}
+
+.catalogo-pagination {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pagination-btn {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid #E2E8F0;
+  background: #FFFFFF;
+  color: #475569;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pagination-btn:hover:not(:disabled) {
+  background: #F8FAFC;
+  color: #0F172A;
+}
+
+.pagination-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pagination-page-active {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: #1D4ED8;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 700;
+}

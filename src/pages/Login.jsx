@@ -1,16 +1,22 @@
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/Login.css";
+import Cargando from "../components/Cargando"; 
 
 export default function Login() {
   const [documento, setDocumento] = useState("");
   const [clave, setClave] = useState("");
+  const [iniciando, setIniciando] = useState(true);
   const [mostrarClave, setMostrarClave] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const t = setTimeout(() => setIniciando(false), 1800);
+    return () => clearTimeout(t);
+  }, []);
 
   const handleDocumentoChange = (e) => {
     const valor = e.target.value.replace(/\D/g, "").slice(0, 8);
@@ -39,49 +45,77 @@ export default function Login() {
     setLoading(true);
 
     try {
-      // MODO PRUEBA
-      localStorage.setItem("token", "token-de-prueba");
-      const nombreUsuario =
-        documento === "70528452"
-          ? "Néstor Alejandro Arroyo"
-          : "Juan Guzmán";
-
-      localStorage.setItem(
-        "operador",
-        JSON.stringify({
-          nin: documento,
-          nombre: nombreUsuario,
-          rol: "Administrador",
+      // === MODO PRUEBA CON LOS 3 ROLES ===
+      const usuariosDemo = [
+        {
+          nin: "12345678",
+          clave: "12345",
+          nombre: "Juan Guzman",
+          rol: "administrador",
           turno: "Día",
-        })
+          cargo: "Administrador del Sistema",
+        },
+        {
+          nin: "87654321",
+          clave: "54321",
+          nombre: "Carlos Quispe",
+          rol: "supervisor",
+          turno: "Día",
+          cargo: "Supervisor de Operaciones",
+        },
+        {
+          nin: "11111111",
+          clave: "11111",
+          nombre: "Soporte Técnico",
+          rol: "soporte",
+          turno: "Noche",
+          cargo: "Soporte de Sistemas",
+        },
+      ];
+
+      // Buscar si el DNI + clave coincide con algún usuario demo
+      const usuarioEncontrado = usuariosDemo.find(
+        (u) => u.nin === documento && u.clave === clave
       );
+
+      // Si no coincide con ninguno, se asume administrador por defecto (modo prueba)
+      const usuarioFinal = usuarioEncontrado || {
+        nin: documento,
+        nombre: "Operador de Prueba",
+        rol: "administrador",
+        turno: "Día",
+        cargo: "Administrador",
+      };
+
+      // Guardar sesión
+      // ⚠️ ADVERTENCIA DE SEGURIDAD (React Doctor):
+      // No es recomendable guardar el token en localStorage porque es vulnerable a ataques XSS.
+      // Lo ideal es que el backend (Go) envíe el token en una cookie HttpOnly y Secure.
+      // Se deja así temporalmente para no romper la sesión actual del usuario.
+      localStorage.setItem("app_session", "token-de-prueba");
+      localStorage.setItem("operador", JSON.stringify(usuarioFinal));
+      localStorage.setItem("equipoSeleccionado", "ECV-141");
 
       navigate("/menu");
 
-      // Cuando el backend esté listo, reemplazar
-      // el modo prueba por el siguiente código:
-      //
-      // const res = await api.post("/auth/login", {
-      //   documento,
-      //   clave,
-      // });
-      //
+      // === BACKEND REAL (descomentar cuando esté listo) ===
+      // const res = await api.post("/auth/login", { documento, clave });
       // localStorage.setItem("token", res.data.token);
-      // localStorage.setItem(
-      //   "operador",
-      //   JSON.stringify(res.data.operador)
-      // );
+      // localStorage.setItem("operador", JSON.stringify(res.data.operador));
       // navigate("/menu");
 
     } catch (err) {
       setError(
-        err.response?.data?.message ||
-        "Documento o clave incorrectos"
+        err.response?.data?.message || "Documento o clave incorrectos"
       );
     } finally {
       setLoading(false);
     }
   };
+
+  if (iniciando) {
+    return <Cargando texto="Cargando" />;
+  }
 
   return (
     <div className="login-container">
@@ -90,21 +124,11 @@ export default function Login() {
       <section className="login-welcome">
 
         <div className="welcome-brand">
-          <div className="brand-symbol">
+          <div className="brand-symbol" aria-hidden="true">
             <svg viewBox="0 0 64 52" fill="none">
-              <path
-                d="M4 46L24 8L31 17L15 46H4Z"
-                fill="#F59E0B"
-              />
-              <path
-                d="M25 46L43 15L60 46H48L42 34L35 46H25Z"
-                fill="#F97316"
-              />
-              <path
-                d="M24 8L31 17L36 10"
-                stroke="#FDBA74"
-                strokeWidth="4"
-              />
+              <path d="M4 46L24 8L31 17L15 46H4Z" fill="#F59E0B" />
+              <path d="M25 46L43 15L60 46H48L42 34L35 46H25Z" fill="#F97316" />
+              <path d="M24 8L31 17L36 10" stroke="#FDBA74" strokeWidth="4" />
             </svg>
           </div>
 
@@ -114,72 +138,78 @@ export default function Login() {
           </div>
         </div>
 
-        <div className="welcome-content">
-          <span className="welcome-tag">
-            PLATAFORMA OPERATIVA
-          </span>
+        {/* CUERPO: TEXTO A LA IZQUIERDA + ROBOT A LA DERECHA */}
+        <div className="welcome-body">
 
-          <h2>
-            Bienvenido
-            <br />
-            <span>de nuevo</span>
-          </h2>
+          <div className="welcome-content">
+            <span className="welcome-tag">PLATAFORMA OPERATIVA</span>
 
-          <p className="welcome-description">
-            
-          </p>
+            <h2>
+              Bienvenido
+              <br />
+              <span>de nuevo</span>
+            </h2>
 
-          <div className="welcome-line"></div>
+            <div className="welcome-line"></div>
 
-          <div className="welcome-features">
+            <p className="welcome-description">
+              Gestiona tu maquinaria de forma sencilla.
+            </p>
+          </div>
 
-            <div className="feature">
-              <div className="feature-icon">
-                <svg viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" strokeWidth="1.8"
-                  strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M3 7h12v11H3z" />
-                  <path d="M15 11h4l3 4v3h-7z" />
-                  <circle cx="7" cy="19" r="2" />
-                  <circle cx="18" cy="19" r="2" />
-                  <path d="M5 7V4h8v3" />
-                </svg>
-              </div>
-              <span>Control de<br />Equipos</span>
+          {/* ROBOT */}
+          <div className="welcome-robot">
+            <img src="/robot.png" alt="Asistente virtual de Dispatch" />
+          </div>
+
+        </div>
+
+        {/* FEATURES */}
+        <div className="welcome-features">
+          <div className="feature">
+            <div className="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" strokeWidth="1.8"
+                strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 7h12v11H3z" />
+                <path d="M15 11h4l3 4v3h-7z" />
+                <circle cx="7" cy="19" r="2" />
+                <circle cx="18" cy="19" r="2" />
+                <path d="M5 7V4h8v3" />
+              </svg>
             </div>
+            <span>Control de<br />Equipos</span>
+          </div>
 
-            <div className="feature">
-              <div className="feature-icon">
-                <svg viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" strokeWidth="1.8"
-                  strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M3 3v18h18" />
-                  <rect x="6" y="12" width="3" height="6" rx="1" />
-                  <rect x="11" y="8" width="3" height="10" rx="1" />
-                  <rect x="16" y="4" width="3" height="14" rx="1" />
-                </svg>
-              </div>
-              <span>Reportes<br />en Tiempo Real</span>
+          <div className="feature">
+            <div className="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" strokeWidth="1.8"
+                strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 3v18h18" />
+                <rect x="6" y="12" width="3" height="6" rx="1" />
+                <rect x="11" y="8" width="3" height="10" rx="1" />
+                <rect x="16" y="4" width="3" height="14" rx="1" />
+              </svg>
             </div>
+            <span>Reportes<br />en Tiempo Real</span>
+          </div>
 
-            <div className="feature">
-              <div className="feature-icon">
-                <svg viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" strokeWidth="1.8"
-                  strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 2L20 5v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5l8-3Z" />
-                  <path d="m8.5 12 2.3 2.3 4.8-5" />
-                </svg>
-              </div>
-              <span>Mayor<br />Seguridad</span>
+          <div className="feature">
+            <div className="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" strokeWidth="1.8"
+                strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 2L20 5v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5l8-3Z" />
+                <path d="m8.5 12 2.3 2.3 4.8-5" />
+              </svg>
             </div>
-
+            <span>Mayor<br />Seguridad</span>
           </div>
         </div>
 
         <div className="welcome-footer">
           <span></span>
-  
         </div>
 
       </section>
@@ -200,12 +230,10 @@ export default function Login() {
 
             {/* DNI */}
             <div className="login-field">
-              <label htmlFor="documento">
-                Documento de Identidad
-              </label>
+              <label htmlFor="documento">Documento de Identidad</label>
 
               <div className="login-input-wrap">
-                <span className="login-input-icon">
+                <span className="login-input-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" strokeWidth="1.8"
                     strokeLinecap="round" strokeLinejoin="round">
@@ -224,22 +252,21 @@ export default function Login() {
                   maxLength={8}
                   required
                   autoComplete="username"
+                  aria-invalid={error.includes("documento")}
                 />
 
                 {documento.length === 8 && (
-                  <span className="input-valid">✓</span>
+                  <span className="input-valid" aria-hidden="true">✓</span>
                 )}
               </div>
             </div>
 
             {/* CLAVE */}
             <div className="login-field">
-              <label htmlFor="clave">
-                Clave de Acceso
-              </label>
+              <label htmlFor="clave">Clave de Acceso</label>
 
               <div className="login-input-wrap">
-                <span className="login-input-icon">
+                <span className="login-input-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" strokeWidth="1.8"
                     strokeLinecap="round" strokeLinejoin="round">
@@ -259,6 +286,7 @@ export default function Login() {
                   maxLength={5}
                   required
                   autoComplete="current-password"
+                  aria-invalid={error.includes("clave")}
                 />
 
                 <button
@@ -271,7 +299,8 @@ export default function Login() {
                   {mostrarClave ? (
                     <svg viewBox="0 0 24 24" fill="none"
                       stroke="currentColor" strokeWidth="1.8"
-                      strokeLinecap="round" strokeLinejoin="round">
+                      strokeLinecap="round" strokeLinejoin="round"
+                      aria-hidden="true">
                       <path d="M3 3l18 18" />
                       <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" />
                       <path d="M9.9 5.2A10 10 0 0 1 12 5c5.5 0 9 7 9 7a15 15 0 0 1-3.1 3.9" />
@@ -280,7 +309,8 @@ export default function Login() {
                   ) : (
                     <svg viewBox="0 0 24 24" fill="none"
                       stroke="currentColor" strokeWidth="1.8"
-                      strokeLinecap="round" strokeLinejoin="round">
+                      strokeLinecap="round" strokeLinejoin="round"
+                      aria-hidden="true">
                       <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
                       <circle cx="12" cy="12" r="3" />
                     </svg>
@@ -290,18 +320,12 @@ export default function Login() {
             </div>
 
             {error && (
-              <div className="login-error" role="alert">
-                {error}
-              </div>
+              <div className="login-error" role="alert">{error}</div>
             )}
 
-            <button
-              className="login-button"
-              type="submit"
-              disabled={loading}
-            >
+            <button className="login-button" type="submit" disabled={loading}>
               {loading ? "INGRESANDO..." : "INGRESAR"}
-              {!loading && <span>→</span>}
+              {!loading && <span aria-hidden="true">→</span>}
             </button>
 
           </form>
@@ -314,12 +338,10 @@ export default function Login() {
             </div>
 
             <div className="help-content">
-              <div className="help-icon">i</div>
+              <div className="help-icon" aria-hidden="true">i</div>
               <p>
-                En caso de no tener los datos,
-                comuníquese con el administrador
-                de la mina para que pueda habilitar
-                su acceso.
+                En caso de no tener los datos, comuníquese con el administrador
+                de la mina para que pueda habilitar su acceso.
               </p>
             </div>
           </div>

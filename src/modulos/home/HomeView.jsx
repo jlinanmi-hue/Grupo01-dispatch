@@ -2,6 +2,19 @@ export default function HomeView({ operador, onNavigate }) {
   const nombreCompleto = operador?.nombre || "Juan";
   const primerNombre = nombreCompleto.split(" ")[0];
 
+  // Estilos base para que el botón se comporte visualmente como la tarjeta original
+  const cardButtonStyle = {
+    textAlign: "left",
+    width: "100%",
+    border: "none",
+    background: "transparent",
+    padding: 0,
+    cursor: "pointer",
+    fontFamily: "inherit",
+    display: "flex",
+    flexDirection: "column",
+  };
+
   return (
     <div className="home-view-container">
       {/* 1. BANNER DE BIENVENIDA CON ROBOT 3D */}
@@ -15,11 +28,11 @@ export default function HomeView({ operador, onNavigate }) {
 
           <div className="banner-chips">
             <span className="banner-chip">
-              <span className="chip-dot active"></span>
+              <span className="chip-dot active" aria-hidden="true"></span>
               Turno {operador?.turno || "Día"}
             </span>
             <span className="banner-chip">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <circle cx="12" cy="12" r="10" />
                 <polyline points="12 6 12 12 16 14" />
               </svg>
@@ -50,16 +63,12 @@ export default function HomeView({ operador, onNavigate }) {
 
         <div className="folders-grid">
           {/* CARPETA 1: REPORTES DE VOLQUETES */}
-          <article
+          <button
+            type="button"
             className="folder-card"
             onClick={() => onNavigate("reportes", "volquetes")}
-            tabIndex={0}
-            role="button"
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                onNavigate("reportes", "volquetes");
-              }
-            }}
+            aria-label="Abrir reporte de volquetes"
+            style={cardButtonStyle}
           >
             <div className="folder-preview-box">
               <img
@@ -76,7 +85,7 @@ export default function HomeView({ operador, onNavigate }) {
               </p>
               <div className="folder-card-footer">
                 <span className="folder-tag">EOV-140 .. EOV-151</span>
-                <span className="folder-action-link">
+                <span className="folder-action-link" aria-hidden="true">
                   Abrir reporte
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                     <path d="M5 12h14" />
@@ -85,19 +94,15 @@ export default function HomeView({ operador, onNavigate }) {
                 </span>
               </div>
             </div>
-          </article>
+          </button>
 
           {/* CARPETA 2: REPORTES DE EXCAVADORAS */}
-          <article
+          <button
+            type="button"
             className="folder-card"
             onClick={() => onNavigate("reportes", "excavadoras")}
-            tabIndex={0}
-            role="button"
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                onNavigate("reportes", "excavadoras");
-              }
-            }}
+            aria-label="Abrir reporte de excavadoras"
+            style={cardButtonStyle}
           >
             <div className="folder-preview-box">
               <img
@@ -114,7 +119,7 @@ export default function HomeView({ operador, onNavigate }) {
               </p>
               <div className="folder-card-footer">
                 <span className="folder-tag">EEX-040 .. EEX-047</span>
-                <span className="folder-action-link">
+                <span className="folder-action-link" aria-hidden="true">
                   Abrir reporte
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                     <path d="M5 12h14" />
@@ -123,19 +128,15 @@ export default function HomeView({ operador, onNavigate }) {
                 </span>
               </div>
             </div>
-          </article>
+          </button>
 
           {/* CARPETA 3: COMBUSTIBLE Y MANTENIMIENTO */}
-          <article
+          <button
+            type="button"
             className="folder-card"
             onClick={() => onNavigate("reportes", "mantenimiento")}
-            tabIndex={0}
-            role="button"
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                onNavigate("reportes", "mantenimiento");
-              }
-            }}
+            aria-label="Abrir reporte de combustible y mantenimiento"
+            style={cardButtonStyle}
           >
             <div className="folder-preview-box">
               <img
@@ -152,7 +153,7 @@ export default function HomeView({ operador, onNavigate }) {
               </p>
               <div className="folder-card-footer">
                 <span className="folder-tag">1,450 Galones</span>
-                <span className="folder-action-link">
+                <span className="folder-action-link" aria-hidden="true">
                   Abrir reporte
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                     <path d="M5 12h14" />
@@ -161,7 +162,7 @@ export default function HomeView({ operador, onNavigate }) {
                 </span>
               </div>
             </div>
-          </article>
+          </button>
         </div>
       </section>
     </div>
